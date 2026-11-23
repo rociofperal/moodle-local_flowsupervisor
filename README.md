@@ -5,11 +5,11 @@ weekly connection hours against a mandatory minimum, response time to learners i
 grading, follow-up of learners, load per tutor and the tutoring dossier of a group for FUNDAE or the
 Servicio Público de Empleo Estatal.
 
-Status: in development (phase 1 of 11: base plugin and FormaFlow licence). See `CHANGELOG.md`.
+Status: in development (phase 2 of 11: tutor map). See `CHANGELOG.md`.
 
 ## Requirements
 
-- Moodle 4.5 to 5.2, PHP 8.1 or later.
+- Moodle 4.5 to 5.3, PHP 8.1 or later (Moodle 5.2 and 5.3 need PHP 8.3; Moodle 5.3 needs MariaDB 11.4).
 - Moodle cron running.
 
 ## Installation
