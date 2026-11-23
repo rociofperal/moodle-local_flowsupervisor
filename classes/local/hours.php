@@ -247,28 +247,47 @@ final class hours {
     }
 
     /**
-     * Seconds and distinct days with a connection between two local midnights.
+     * Seconds and distinct days with a connection between two local midnights. Platform pages
+     * (course 0) add seconds only if asked; any connection makes a day count.
      *
      * @param int $userid
      * @param int $desde
      * @param int $hasta
+     * @param bool $plataforma
      * @return array{0:int,1:int}
      */
-    private static function span(int $userid, int $desde, int $hasta): array {
+    private static function span(int $userid, int $desde, int $hasta, bool $plataforma = true): array {
         global $DB;
-        $sql = 'SELECT day, SUM(seconds) AS seconds, SUM(sessions) AS sessions
+        $sql = 'SELECT id, day, courseid, seconds, sessions
                   FROM {local_flowsupervisor_day}
-                 WHERE userid = ? AND daystart >= ? AND daystart < ?
-              GROUP BY day';
+                 WHERE userid = ? AND daystart >= ? AND daystart < ?';
         $segundos = 0;
-        $dias = 0;
+        $dias = [];
         foreach ($DB->get_records_sql($sql, [$userid, $desde, $hasta]) as $fila) {
-            $segundos += (int)$fila->seconds;
+            if ($plataforma || (int)$fila->courseid !== 0) {
+                $segundos += (int)$fila->seconds;
+            }
             if ((int)$fila->seconds > 0 || (int)$fila->sessions > 0) {
-                $dias++;
+                $dias[(int)$fila->day] = true;
             }
         }
-        return [$segundos, $dias];
+        return [$segundos, count($dias)];
+    }
+
+    /**
+     * Seconds of a tutor in one course between two times.
+     *
+     * @param int $userid
+     * @param int $courseid
+     * @param int $desde
+     * @param int $hasta
+     * @return int
+     */
+    public static function course_seconds(int $userid, int $courseid, int $desde, int $hasta): int {
+        global $DB;
+        $sql = 'SELECT COALESCE(SUM(seconds), 0) FROM {local_flowsupervisor_day}
+                 WHERE userid = ? AND courseid = ? AND daystart >= ? AND daystart < ?';
+        return (int)$DB->get_field_sql($sql, [$userid, $courseid, $desde, $hasta]);
     }
 
     /**
@@ -328,25 +347,26 @@ final class hours {
     }
 
     /**
-     * Progress of the running week.
+     * Progress of the running control period (a week by default).
      *
      * @param int $userid
      * @param int $now
-     * @return \stdClass seconds, days, minseconds, mindays, missingseconds, missingdays, met, weekstart
+     * @return \stdClass seconds, days, minseconds, mindays, missingseconds, missingdays, met, weekstart, periodend
      */
     public static function week_progress(int $userid, int $now): \stdClass {
-        $inicio = self::week_start($now);
-        [$segundos, $dias] = self::span($userid, $inicio, self::week_end($inicio));
-        $minimo = self::minimum_for($userid, $now);
+        [$inicio, $fin] = requirement::period_bounds($now);
+        $req = requirement::for_period($userid, $inicio, $fin);
+        [$segundos, $dias] = self::span($userid, $inicio, $fin, $req->countplatform);
         return (object)[
             'weekstart' => $inicio,
+            'periodend' => $fin,
             'seconds' => $segundos,
             'days' => $dias,
-            'minseconds' => $minimo->minseconds,
-            'mindays' => $minimo->mindays,
-            'missingseconds' => max(0, $minimo->minseconds - $segundos),
-            'missingdays' => max(0, $minimo->mindays - $dias),
-            'met' => $segundos >= $minimo->minseconds && $dias >= $minimo->mindays,
+            'minseconds' => $req->minseconds,
+            'mindays' => $req->mindays,
+            'missingseconds' => max(0, $req->minseconds - $segundos),
+            'missingdays' => max(0, $req->mindays - $dias),
+            'met' => $segundos >= $req->minseconds && $dias >= $req->mindays,
         ];
     }
 
@@ -355,63 +375,100 @@ final class hours {
      *
      * @param int $userid
      * @param int $weekstart Local Monday 00:00.
-     * @return \stdClass The week record.
+     * @return \stdClass The period record.
      */
     public static function close_week(int $userid, int $weekstart): \stdClass {
+        return self::close_period($userid, $weekstart, self::week_end($weekstart));
+    }
+
+    /**
+     * Closes a control period for a tutor, with the result of each course. Never changed afterwards.
+     *
+     * @param int $userid
+     * @param int $desde
+     * @param int $hasta
+     * @return \stdClass The period record.
+     */
+    public static function close_period(int $userid, int $desde, int $hasta): \stdClass {
         global $DB;
-        if ($fila = $DB->get_record('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $weekstart])) {
+        if ($fila = $DB->get_record('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $desde])) {
             return $fila;
         }
-        $fin = self::week_end($weekstart);
-        [$segundos, $dias] = self::span($userid, $weekstart, $fin);
-        $minimo = self::minimum_for($userid, $fin - 1);
+        $req = requirement::for_period($userid, $desde, $hasta);
+        [$segundos, $dias] = self::span($userid, $desde, $hasta, $req->countplatform);
+
+        $porcurso = [];
+        $hueco = false;
+        foreach ($req->courses as $courseid => $c) {
+            $tiempo = self::course_seconds($userid, $courseid, $desde, $hasta);
+            $maximo = 0;
+            if (tutor_map::learners($userid, $courseid)) {
+                $maximo = requirement::longest_gap($userid, $courseid, $desde, $hasta);
+            }
+            $excede = $req->maxgapdays > 0 && $maximo > $req->maxgapdays;
+            $hueco = $hueco || $excede;
+            $porcurso[] = (object)[
+                'courseid' => $courseid,
+                'seconds' => $tiempo,
+                'required' => $c->required,
+                'evaluable' => (int)$c->evaluable,
+                'maxgap' => $maximo,
+                'met' => (int)($tiempo >= $c->required && !$excede),
+            ];
+        }
+
         $fila = (object)[
             'userid' => $userid,
-            'weekstart' => $weekstart,
+            'weekstart' => $desde,
+            'periodend' => $hasta,
             'seconds' => $segundos,
             'days' => $dias,
-            'minseconds' => $minimo->minseconds,
-            'mindays' => $minimo->mindays,
-            'met' => (int)($segundos >= $minimo->minseconds && $dias >= $minimo->mindays),
+            'minseconds' => $req->minseconds,
+            'mindays' => $req->mindays,
+            'met' => (int)($segundos >= $req->minseconds && $dias >= $req->mindays && !$hueco),
             'timeclosed' => time(),
         ];
         $fila->id = $DB->insert_record('local_flowsupervisor_week', $fila);
+        foreach ($porcurso as $pc) {
+            $pc->periodid = $fila->id;
+            $DB->insert_record('local_flowsupervisor_periodcourse', $pc);
+        }
         return $fila;
     }
 
     /**
-     * Closes the last three finished weeks (those still open) for every tutor of a course running
-     * at the end of each week and every user measured in it. Weeks that started before tracking
-     * started are never closed, so a new installation does not mark past weeks as not met.
+     * Closes the last three finished control periods (those still open) for every tutor of a course
+     * running at the end of each period and every user measured in it. Periods that started before
+     * tracking started are never closed, so a new installation does not mark past periods as not met.
      *
      * @param int $now
-     * @return int Weeks closed.
+     * @return int Periods closed.
      */
     public static function close_finished_weeks(int $now): int {
         global $DB;
         $desde = (int)get_config('local_flowsupervisor', 'trackingsince');
-        $cerradas = 0;
-        $semana = self::week_start($now);
+        $cerrados = 0;
+        $inicio = requirement::period_bounds($now)[0];
         for ($i = 0; $i < 3; $i++) {
-            $semana = self::local($semana)->modify('-7 days')->setTime(0, 0, 0)->getTimestamp();
-            if ($semana < $desde) {
+            $inicio = requirement::previous_period($inicio);
+            if ($inicio < $desde) {
                 break;
             }
-            $fin = self::week_end($semana);
+            $fin = requirement::period_bounds($inicio)[1];
             $usuarios = array_keys(tutor_map::all_tutors($fin - 1));
             $medidos = $DB->get_fieldset_select(
                 'local_flowsupervisor_day',
                 'DISTINCT userid',
                 'daystart >= ? AND daystart < ?',
-                [$semana, $fin]
+                [$inicio, $fin]
             );
             foreach (array_unique(array_merge($usuarios, array_map('intval', $medidos))) as $userid) {
-                if (!$DB->record_exists('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $semana])) {
-                    self::close_week((int)$userid, $semana);
-                    $cerradas++;
+                if (!$DB->record_exists('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $inicio])) {
+                    self::close_period((int)$userid, $inicio, $fin);
+                    $cerrados++;
                 }
             }
         }
-        return $cerradas;
+        return $cerrados;
     }
 }

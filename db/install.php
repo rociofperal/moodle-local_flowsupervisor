@@ -29,5 +29,7 @@
  */
 function xmldb_local_flowsupervisor_install() {
     set_config('trackingsince', time(), 'local_flowsupervisor');
+    \local_flowsupervisor\local\requirement::apply_defaults();
+    \local_flowsupervisor\local\course_hours::ensure_field();
     return true;
 }

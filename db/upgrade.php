@@ -46,5 +46,20 @@ function xmldb_local_flowsupervisor_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112500, 'local', 'flowsupervisor');
     }
 
+    if ($oldversion < 2026112600) {
+        // Dedication rules of the set-up wizard: end of each control period and result per course.
+        $tabla = new xmldb_table('local_flowsupervisor_week');
+        $campo = new xmldb_field('periodend', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'weekstart');
+        if (!$dbman->field_exists($tabla, $campo)) {
+            $dbman->add_field($tabla, $campo);
+        }
+        if (!$dbman->table_exists('local_flowsupervisor_periodcourse')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_flowsupervisor_periodcourse');
+        }
+        \local_flowsupervisor\local\requirement::apply_defaults();
+        \local_flowsupervisor\local\course_hours::ensure_field();
+        upgrade_plugin_savepoint(true, 2026112600, 'local', 'flowsupervisor');
+    }
+
     return true;
 }

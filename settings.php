@@ -26,6 +26,13 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
     $ADMIN->add('localplugins', new admin_externalpage(
+        'local_flowsupervisor_wizard',
+        new lang_string('wizard:title', 'local_flowsupervisor'),
+        new moodle_url('/local/flowsupervisor/wizard.php'),
+        'moodle/site:config'
+    ));
+
+    $ADMIN->add('localplugins', new admin_externalpage(
         'local_flowsupervisor_licencia',
         new lang_string('licencia:titulo', 'local_flowsupervisor'),
         new moodle_url('/local/flowsupervisor/licencia.php'),
@@ -54,26 +61,18 @@ if ($hassiteconfig) {
             ['editingteacher', 'teacher']
         ));
 
-        // Weekly dedication.
+        // Dedication: set in the wizard, which explains each rule with an example.
         $settings->add(new admin_setting_heading(
             'local_flowsupervisor/header_dedication',
             new lang_string('settings:dedication', 'local_flowsupervisor'),
-            new lang_string('settings:dedication_desc', 'local_flowsupervisor')
+            new lang_string('settings:dedication_wizard', 'local_flowsupervisor', (new moodle_url('/local/flowsupervisor/wizard.php'))->out())
         ));
-        $settings->add(new admin_setting_configtext(
-            'local_flowsupervisor/minhours',
-            new lang_string('settings:minhours', 'local_flowsupervisor'),
-            new lang_string('settings:minhours_desc', 'local_flowsupervisor'),
-            '5',
-            PARAM_FLOAT,
-            6
-        ));
-        $settings->add(new admin_setting_configselect(
-            'local_flowsupervisor/mindays',
-            new lang_string('settings:mindays', 'local_flowsupervisor'),
-            new lang_string('settings:mindays_desc', 'local_flowsupervisor'),
-            '3',
-            array_combine(range(0, 7), range(0, 7))
+
+        // Measurement.
+        $settings->add(new admin_setting_heading(
+            'local_flowsupervisor/header_measure',
+            new lang_string('settings:measurement', 'local_flowsupervisor'),
+            ''
         ));
         $settings->add(new admin_setting_configselect(
             'local_flowsupervisor/measure',

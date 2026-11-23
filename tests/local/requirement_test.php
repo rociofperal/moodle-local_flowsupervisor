@@ -235,8 +235,8 @@ final class requirement_test extends advanced_testcase {
     public function test_month_period(): void {
         set_config('period', 'month', 'local_flowsupervisor');
         [$inicio, $fin] = requirement::period_bounds(self::MIERCOLES);
-        $this->assertSame('2026-11-01 00:00', userdate($inicio, '%Y-%m-%d %H:%M', 'Europe/Madrid'));
-        $this->assertSame('2026-12-01 00:00', userdate($fin, '%Y-%m-%d %H:%M', 'Europe/Madrid'));
+        $this->assertSame(make_timestamp(2026, 11, 1, 0, 0, 0, 'Europe/Madrid'), $inicio);
+        $this->assertSame(make_timestamp(2026, 12, 1, 0, 0, 0, 'Europe/Madrid'), $fin);
 
         set_config('period', 'week', 'local_flowsupervisor');
         $this->assertSame([self::LUNES, self::LUNES_SIGUIENTE], requirement::period_bounds(self::MIERCOLES));

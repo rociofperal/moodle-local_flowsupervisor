@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 (2026112600)
+
+### Added
+
+- Set-up wizard (*Site administration > Plugins > Local plugins > Dedication of the tutors*): how the
+  centre measures the dedication of its tutors, with examples of what each rule asks and three
+  starting templates (FUNDAE e-learning, certificados de profesionalidad, private training) whose
+  values are provisional. Rules add up: fixed hours per week, a percentage of the hours of each
+  course (spread over the course dates, only the part inside the period) and minutes per learner and
+  week. Control period of a week or a calendar month; minimum days with a connection; maximum working
+  days in a row without entering a course with learners; whether platform pages count.
+- "Course hours" field in the course settings (number custom field, created on install). Running
+  courses that cannot be evaluated by percentage (empty hours or no end date) are listed in the wizard
+  with a link to fix them; the other rules still apply to them.
+- Each closed period stores the result of every course (time, what it asks, longest gap, met).
+
+### Changed
+
+- The weekly hours and days moved from the settings page to the wizard.
+
 ## 0.3.0 (2026112500)
 
 ### Added

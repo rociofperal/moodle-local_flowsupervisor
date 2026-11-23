@@ -52,6 +52,11 @@ class provider implements \core_privacy\local\metadata\provider {
             'seconds' => 'privacy:metadata:week:seconds',
             'met' => 'privacy:metadata:week:met',
         ], 'privacy:metadata:week');
+        $collection->add_database_table('local_flowsupervisor_periodcourse', [
+            'courseid' => 'privacy:metadata:periodcourse:courseid',
+            'seconds' => 'privacy:metadata:periodcourse:seconds',
+            'met' => 'privacy:metadata:periodcourse:met',
+        ], 'privacy:metadata:periodcourse');
         $collection->add_database_table('local_flowsupervisor_flag', [
             'userid' => 'privacy:metadata:flag:userid',
             'ip1' => 'privacy:metadata:flag:ip1',
