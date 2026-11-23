@@ -113,7 +113,9 @@ jobs:
         run: moodle-plugin-ci mustache
 
       - name: Grunt
-        if: ${{ !cancelled() }}
+        # Only when there is JavaScript or styles to build: with nothing to do, grunt fails copying
+        # the read-only .git objects of the checkout.
+        if: ${{ !cancelled() && (hashFiles('plugin/amd/src/**') != '' || hashFiles('plugin/styles.css') != '') }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
       - name: PHPUnit tests
