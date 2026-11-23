@@ -13,8 +13,8 @@ jobs:
       # moodle-plugin-ci's own connection defaults (a pgsql job was seen trying to connect as
       # "root", mariadb's user, not "postgres"). An empty `image:` skips a service entirely.
       postgres:
-        # Moodle 5.2 requires PostgreSQL 16 (5.0/5.1 need 15, 4.5 is fine with either).
-        image: ${{ matrix.database == 'pgsql' && 'postgres:16' || '' }}
+        # Moodle 5.3 requires PostgreSQL 17, 5.2 requires 16 (5.0/5.1 need 15, 4.5 is fine with any).
+        image: ${{ matrix.database == 'pgsql' && (matrix.moodle-branch == 'MOODLE_503_STABLE' && 'postgres:17' || 'postgres:16') || '' }}
         env:
           POSTGRES_USER: 'postgres'
           POSTGRES_HOST_AUTH_METHOD: 'trust'
@@ -29,7 +29,8 @@ jobs:
           MYSQL_ALLOW_EMPTY_PASSWORD: "true"
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 3
+        # MariaDB 11 images no longer ship mysqladmin.
+        options: --health-cmd="mariadb-admin ping" --health-interval 10s --health-timeout 5s --health-retries 5
 
     strategy:
       fail-fast: false
