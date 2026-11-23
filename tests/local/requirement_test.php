@@ -301,13 +301,22 @@ final class requirement_test extends advanced_testcase {
      */
     public function test_presets(): void {
         $cert = requirement::PRESETS['certificados'];
-        $this->assertSame(['1', '30', '0', '0'], [$cert['rule_perlearner'], $cert['learnerminutes'], $cert['rule_fixed'], $cert['rule_percent']]);
+        $this->assertSame(
+            ['1', '30', '0', '0'],
+            [$cert['rule_perlearner'], $cert['learnerminutes'], $cert['rule_fixed'], $cert['rule_percent']]
+        );
 
         $fundae = requirement::PRESETS['fundae'];
-        $this->assertSame(['1', '25', '2', '0', '0'], [$fundae['rule_percent'], $fundae['percent'], $fundae['mindays'], $fundae['rule_fixed'], $fundae['rule_perlearner']]);
+        $this->assertSame(
+            ['1', '25', '2', '0', '0'],
+            [$fundae['rule_percent'], $fundae['percent'], $fundae['mindays'], $fundae['rule_fixed'], $fundae['rule_perlearner']]
+        );
 
         $privada = requirement::PRESETS['privada'];
-        $this->assertSame(['1', '2', '1', '0', '0', 'week'], [$privada['rule_fixed'], $privada['minhours'], $privada['mindays'], $privada['rule_percent'], $privada['rule_perlearner'], $privada['period']]);
+        $this->assertSame(['1', '2', '1', '0', '0', 'week'], [
+            $privada['rule_fixed'], $privada['minhours'], $privada['mindays'],
+            $privada['rule_percent'], $privada['rule_perlearner'], $privada['period'],
+        ]);
 
         // Every template fills every rule setting, so loading one never mixes with old answers.
         foreach (requirement::PRESETS as $nombre => $valores) {
