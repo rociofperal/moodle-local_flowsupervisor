@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['cachedef_tutorcourses'] = 'Running courses each user tutors';
 $string['flowsupervisor:configure'] = 'Configure Supervisor Flow';
 $string['flowsupervisor:exportdossier'] = 'Export the tutoring dossier of a group';
 $string['flowsupervisor:receivealerts'] = 'Receive tutoring alerts and the weekly summary';
@@ -54,12 +55,30 @@ $string['licencia:texto'] = 'This licence is valid for a single virtual campus a
 $string['licencia:titulo'] = 'FormaFlow licence';
 $string['licencia:valido_hasta'] = 'Valid until';
 $string['pluginname'] = 'Supervisor Flow';
+$string['privacy:metadata:day'] = 'Connection time of each tutor per course and day.';
+$string['privacy:metadata:day:courseid'] = 'The course (0 for platform pages).';
+$string['privacy:metadata:day:seconds'] = 'Seconds of connection.';
+$string['privacy:metadata:day:userid'] = 'The tutor.';
+$string['privacy:metadata:flag'] = 'Signs that a tutor account may be used by several people.';
+$string['privacy:metadata:flag:ip1'] = 'The address of the session that was open.';
+$string['privacy:metadata:flag:ip2'] = 'The new address.';
+$string['privacy:metadata:flag:userid'] = 'The tutor.';
 $string['privacy:metadata:licencias_formaflow'] = 'To manage the licence and the updates, once a week the plugin sends licencias.formaflow.es the address of this site and the Moodle and plugin versions. No data about students or users is sent.';
 $string['privacy:metadata:licencias_formaflow:clave'] = 'The licence key of this site.';
 $string['privacy:metadata:licencias_formaflow:moodle_release'] = 'The Moodle version.';
 $string['privacy:metadata:licencias_formaflow:plugin_version'] = 'The plugin version.';
 $string['privacy:metadata:licencias_formaflow:siteidentifier'] = 'The internal identifier of this Moodle site.';
 $string['privacy:metadata:licencias_formaflow:wwwroot'] = 'The address of this site.';
+$string['privacy:metadata:session'] = 'Connection sessions of tutors.';
+$string['privacy:metadata:session:ip'] = 'The address the tutor connected from.';
+$string['privacy:metadata:session:seconds'] = 'Seconds counted in the session.';
+$string['privacy:metadata:session:timeend'] = 'Time of the last sign of use.';
+$string['privacy:metadata:session:timestart'] = 'Start of the session.';
+$string['privacy:metadata:session:userid'] = 'The tutor.';
+$string['privacy:metadata:week'] = 'Closed weeks of each tutor against the weekly minimum.';
+$string['privacy:metadata:week:met'] = 'Whether the minimum was met.';
+$string['privacy:metadata:week:seconds'] = 'Seconds of connection in the week.';
+$string['privacy:metadata:week:userid'] = 'The tutor.';
 $string['settings:dedication'] = 'Weekly dedication';
 $string['settings:dedication_desc'] = 'The minimum every tutor must reach each week, from Monday to Sunday. It can be changed for a category or for a single tutor.';
 $string['settings:gradingdays'] = 'Grading deadline (days)';
@@ -89,3 +108,5 @@ $string['settings:tutorroles'] = 'Tutoring roles';
 $string['settings:tutorroles_desc'] = 'Someone is a tutor in the courses where they hold one of these roles. What they do as a learner in other courses never counts.';
 $string['settings:tutors'] = 'Who is a tutor';
 $string['tarea:comprobar_licencia'] = 'Check the FormaFlow licence';
+$string['task:closeweeks'] = 'Close the finished weeks against the weekly minimum';
+$string['task:maintenance'] = 'Close idle sessions and read the Moodle log';

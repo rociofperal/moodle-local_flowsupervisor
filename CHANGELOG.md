@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026112500)
+
+### Added
+
+- Connection hours of tutors (`local\hours`): sessions built from beats, per course (0 for platform
+  pages) and per local day, split at midnight; a gap longer than the inactivity cut-off closes the
+  session, a shorter one counts at most two beats; a change of address opens a new session and, if
+  it came within two beats, is flagged as a possible shared account. Sessions, days and weeks are
+  written from the same deltas and match to the second.
+- Weekly minimum: hours and distinct days, from the setting, a category exception (the strictest of
+  the tutor's categories) or the tutor's own exception. Each finished week is closed as met or not
+  met, including tutors with no connection, and never changed; weeks before the installation are
+  never closed.
+- Heartbeat in the browser of tutors only (`local_flowsupervisor/heartbeat`), every 60 s while the
+  tab is visible and in use; web service `local_flowsupervisor_heartbeat`. Time in a course where the
+  person is not a tutor is never recorded.
+- Log mode: the Moodle log events of tutors become beats with the same rules.
+- Tasks: maintenance every ten minutes and the daily closing of weeks. Tables for sessions, days,
+  weeks, minimum exceptions and shared-account flags, declared in the privacy provider.
+
 ## 0.2.0 (2026112400)
 
 ### Added

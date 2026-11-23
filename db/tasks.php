@@ -37,4 +37,23 @@ $tasks = [
         'dayofweek' => 'R',
         'disabled' => 0,
     ],
+    [
+        'classname' => 'local_flowsupervisor\task\maintenance',
+        'blocking' => 0,
+        'minute' => '*/10',
+        'hour' => '*',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
+    [
+        // After midnight, so that the week that ended on Sunday is closed early on Monday.
+        'classname' => 'local_flowsupervisor\task\close_weeks',
+        'blocking' => 0,
+        'minute' => '30',
+        'hour' => '0',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
 ];

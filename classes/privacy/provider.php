@@ -35,6 +35,28 @@ class provider implements \core_privacy\local\metadata\provider {
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
+        $collection->add_database_table('local_flowsupervisor_session', [
+            'userid' => 'privacy:metadata:session:userid',
+            'timestart' => 'privacy:metadata:session:timestart',
+            'timeend' => 'privacy:metadata:session:timeend',
+            'seconds' => 'privacy:metadata:session:seconds',
+            'ip' => 'privacy:metadata:session:ip',
+        ], 'privacy:metadata:session');
+        $collection->add_database_table('local_flowsupervisor_day', [
+            'userid' => 'privacy:metadata:day:userid',
+            'courseid' => 'privacy:metadata:day:courseid',
+            'seconds' => 'privacy:metadata:day:seconds',
+        ], 'privacy:metadata:day');
+        $collection->add_database_table('local_flowsupervisor_week', [
+            'userid' => 'privacy:metadata:week:userid',
+            'seconds' => 'privacy:metadata:week:seconds',
+            'met' => 'privacy:metadata:week:met',
+        ], 'privacy:metadata:week');
+        $collection->add_database_table('local_flowsupervisor_flag', [
+            'userid' => 'privacy:metadata:flag:userid',
+            'ip1' => 'privacy:metadata:flag:ip1',
+            'ip2' => 'privacy:metadata:flag:ip2',
+        ], 'privacy:metadata:flag');
         $collection->add_external_location_link('licencias_formaflow', [
             'wwwroot' => 'privacy:metadata:licencias_formaflow:wwwroot',
             'siteidentifier' => 'privacy:metadata:licencias_formaflow:siteidentifier',

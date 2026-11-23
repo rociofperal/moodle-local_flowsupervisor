@@ -200,6 +200,24 @@ final class tutor_map {
     }
 
     /**
+     * Ids of the running courses a person tutors, cached for five minutes: asked on every page and
+     * every heartbeat.
+     *
+     * @param int $tutorid
+     * @param int $now
+     * @return int[]
+     */
+    public static function cached_tutor_courses(int $tutorid, int $now): array {
+        $cache = \cache::make('local_flowsupervisor', 'tutorcourses');
+        $ids = $cache->get($tutorid);
+        if ($ids === false) {
+            $ids = array_keys(self::tutor_courses($tutorid, $now));
+            $cache->set($tutorid, $ids);
+        }
+        return array_map('intval', $ids);
+    }
+
+    /**
      * Distinct active learners across all the running courses a person tutors.
      *
      * @param int $tutorid

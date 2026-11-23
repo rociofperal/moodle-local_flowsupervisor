@@ -5,7 +5,7 @@ weekly connection hours against a mandatory minimum, response time to learners i
 grading, follow-up of learners, load per tutor and the tutoring dossier of a group for FUNDAE or the
 Servicio Público de Empleo Estatal.
 
-Status: in development (phase 2 of 11: tutor map). See `CHANGELOG.md`.
+Status: in development (phase 3 of 11: connection hours and weekly minimum). See `CHANGELOG.md`.
 
 ## Requirements
 
