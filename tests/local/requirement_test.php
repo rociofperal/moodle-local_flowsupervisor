@@ -293,4 +293,39 @@ final class requirement_test extends advanced_testcase {
         $this->assertSame(0, (int)$fila->met);
         $this->assertSame(0, (int)$semana->met);
     }
+
+    /**
+     * The templates decided by FormaFlow on 23 November 2026.
+     *
+     * @return void
+     */
+    public function test_presets(): void {
+        $cert = requirement::PRESETS['certificados'];
+        $this->assertSame(['1', '30', '0', '0'], [$cert['rule_perlearner'], $cert['learnerminutes'], $cert['rule_fixed'], $cert['rule_percent']]);
+
+        $fundae = requirement::PRESETS['fundae'];
+        $this->assertSame(['1', '25', '2', '0', '0'], [$fundae['rule_percent'], $fundae['percent'], $fundae['mindays'], $fundae['rule_fixed'], $fundae['rule_perlearner']]);
+
+        $privada = requirement::PRESETS['privada'];
+        $this->assertSame(['1', '2', '1', '0', '0', 'week'], [$privada['rule_fixed'], $privada['minhours'], $privada['mindays'], $privada['rule_percent'], $privada['rule_perlearner'], $privada['period']]);
+
+        // Every template fills every rule setting, so loading one never mixes with old answers.
+        foreach (requirement::PRESETS as $nombre => $valores) {
+            $this->assertSame([], array_diff(array_keys(requirement::DEFAULTS), array_keys($valores)), $nombre);
+        }
+
+        // 30 minutes per learner and week is 10 hours a week for 20 learners.
+        $this->setUp();
+        foreach ($cert as $clave => $valor) {
+            set_config($clave, $valor, 'local_flowsupervisor');
+        }
+        $gen = $this->getDataGenerator();
+        $curso = $gen->create_course(['startdate' => self::LUNES, 'enddate' => self::LUNES + 10 * WEEKSECS]);
+        $tutor = $gen->create_user();
+        $gen->enrol_user($tutor->id, $curso->id, 'editingteacher');
+        for ($i = 0; $i < 20; $i++) {
+            $gen->enrol_user($gen->create_user()->id, $curso->id, 'student');
+        }
+        $this->assertSame(10 * HOURSECS, requirement::for_period((int)$tutor->id, self::LUNES, self::LUNES_SIGUIENTE)->minseconds);
+    }
 }
