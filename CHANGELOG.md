@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 (2026112601)
+
+### Changed
+
+- Wizard templates decided by FormaFlow, each with its explanation: certificados de profesionalidad,
+  30 minutes per learner and week (the 10 hours a week for every 20 learners of Royal Decree 34/2008,
+  article 13, repealed by Royal Decree 659/2023 but kept in regional rules); FUNDAE e-learning,
+  a connection on at least 2 days a week and 25 % of the course hours (FUNDAE sets no minimum: a
+  FormaFlow recommendation); private training, 2 hours a week on at least 1 day.
+
 ## 0.4.0 (2026112600)
 
 ### Added

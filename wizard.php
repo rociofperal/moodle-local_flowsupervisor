@@ -57,10 +57,13 @@ echo html_writer::tag('p', get_string('wizard:intro', $c));
 // Templates: they fill the form; nothing is saved until "Save".
 $botones = '';
 foreach (array_keys(requirement::PRESETS) as $clave) {
-    $botones .= html_writer::link(
-        new moodle_url($PAGE->url, ['preset' => $clave]),
-        get_string('wizard:preset_' . $clave, $c),
-        ['class' => 'btn btn-secondary me-2 mb-2']
+    $botones .= html_writer::div(
+        html_writer::link(
+            new moodle_url($PAGE->url, ['preset' => $clave]),
+            get_string('wizard:preset_' . $clave, $c),
+            ['class' => 'btn btn-secondary mb-1']
+        ) . html_writer::div(get_string('wizard:preset_' . $clave . '_desc', $c), 'small text-muted'),
+        'mb-3'
     );
 }
 echo html_writer::div(
@@ -69,7 +72,11 @@ echo html_writer::div(
     'alert alert-light border mb-4'
 );
 if ($plantilla !== '' && isset(requirement::PRESETS[$plantilla])) {
-    echo $OUTPUT->notification(get_string('wizard:preset_loaded', $c, get_string('wizard:preset_' . $plantilla, $c)), 'info');
+    echo $OUTPUT->notification(
+        get_string('wizard:preset_loaded', $c, get_string('wizard:preset_' . $plantilla, $c)) . ' '
+            . get_string('wizard:preset_' . $plantilla . '_desc', $c),
+        'info'
+    );
 }
 
 // What the saved rules mean, with examples.

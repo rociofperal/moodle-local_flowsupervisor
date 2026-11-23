@@ -55,24 +55,33 @@ final class requirement {
     ];
 
     /**
-     * Starting points of the wizard. PROVISIONAL values, to be confirmed by FormaFlow: no regulation
-     * fixes how many hours a tutor must be connected, so these are only a reasonable start that each
-     * centre adjusts.
+     * Templates of the wizard, decided by FormaFlow on 23 November 2026. Each one fills every rule
+     * setting, so loading it never mixes with earlier answers.
+     *  - certificados: 30 minutes per learner and week. Royal Decree 34/2008, article 13, set a minimum
+     *    dedication of the tutor of 10 hours a week for every 20 learners in e-learning; it was repealed
+     *    by Royal Decree 659/2023, but the same criterion remains in regional rules and calls (for
+     *    example Extremadura, Decree 184/2025). Each centre checks its own region.
+     *  - fundae: FUNDAE sets no minimum connection time for tutors; FormaFlow recommends a connection
+     *    on at least 2 days a week and 25 % of the course hours.
+     *  - privada: no rule applies; FormaFlow recommends 2 hours a week on at least 1 day.
      *
      * @var array<string, array<string, string>>
      */
     public const PRESETS = [
-        'fundae' => [
-            'rule_fixed' => '1', 'minhours' => '5', 'rule_percent' => '0', 'rule_perlearner' => '0',
-            'period' => 'week', 'mindays' => '3', 'maxgapdays' => '2', 'countplatform' => '1',
-        ],
         'certificados' => [
-            'rule_fixed' => '0', 'rule_percent' => '1', 'percent' => '15', 'rule_perlearner' => '0',
-            'period' => 'week', 'mindays' => '3', 'maxgapdays' => '2', 'countplatform' => '0',
+            'rule_fixed' => '0', 'minhours' => '0', 'rule_percent' => '0', 'percent' => '0',
+            'rule_perlearner' => '1', 'learnerminutes' => '30', 'period' => 'week', 'mindays' => '0',
+            'maxgapdays' => '0', 'countplatform' => '1',
+        ],
+        'fundae' => [
+            'rule_fixed' => '0', 'minhours' => '0', 'rule_percent' => '1', 'percent' => '25',
+            'rule_perlearner' => '0', 'learnerminutes' => '0', 'period' => 'week', 'mindays' => '2',
+            'maxgapdays' => '0', 'countplatform' => '1',
         ],
         'privada' => [
-            'rule_fixed' => '1', 'minhours' => '2', 'rule_percent' => '0', 'rule_perlearner' => '1',
-            'learnerminutes' => '3', 'period' => 'month', 'mindays' => '2', 'maxgapdays' => '0', 'countplatform' => '1',
+            'rule_fixed' => '1', 'minhours' => '2', 'rule_percent' => '0', 'percent' => '0',
+            'rule_perlearner' => '0', 'learnerminutes' => '0', 'period' => 'week', 'mindays' => '1',
+            'maxgapdays' => '0', 'countplatform' => '1',
         ],
     ];
 

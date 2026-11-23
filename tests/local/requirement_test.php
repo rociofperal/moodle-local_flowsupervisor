@@ -315,7 +315,6 @@ final class requirement_test extends advanced_testcase {
         }
 
         // 30 minutes per learner and week is 10 hours a week for 20 learners.
-        $this->setUp();
         foreach ($cert as $clave => $valor) {
             set_config($clave, $valor, 'local_flowsupervisor');
         }
