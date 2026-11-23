@@ -89,8 +89,10 @@ class wizard extends \moodleform {
     public function validation($data, $files): array {
         $errores = parent::validation($data, $files);
         $c = 'local_flowsupervisor';
-        if (empty($data['rule_fixed']) && empty($data['rule_percent']) && empty($data['rule_perlearner'])
-                && empty($data['mindays']) && empty($data['maxgapdays'])) {
+        if (
+            empty($data['rule_fixed']) && empty($data['rule_percent']) && empty($data['rule_perlearner'])
+            && empty($data['mindays']) && empty($data['maxgapdays'])
+        ) {
             $errores['rule_fixed'] = get_string('wizard:error_norule', $c);
         }
         foreach (['minhours' => 168, 'percent' => 100, 'learnerminutes' => 600] as $campo => $maximo) {
