@@ -131,6 +131,8 @@ final class observer_test extends advanced_testcase {
      * @return void
      */
     public function test_message(): void {
+        // Inside a transaction (the rollback reset of PostgreSQL) Moodle sends messages only on commit.
+        $this->preventResetByRollback();
         $this->redirectEmails();
         $conv = \core_message\api::create_conversation(
             \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
