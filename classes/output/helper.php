@@ -164,10 +164,10 @@ class helper {
      */
     public static function index_cell(\stdClass $r): array {
         $dims = [];
-        foreach (index::DIMENSIONS as $d) {
+        foreach (index::DIMENSIONS as $n => $d) {
             $dims[] = [
                 'light' => self::light($r->$d),
-                'title' => self::str('dimension:' . $d) . ': ' . self::score($r->$d),
+                'title' => ($n + 1) . '. ' . self::str('dimension:' . $d) . ': ' . self::score($r->$d),
             ];
         }
         return [

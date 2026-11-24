@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased (phase 8)
+
+### Added
+
+- Export of the panel of tutors to Excel and CSV (buttons next to the filters), with the same
+  figures as the panel row: courses, learners, hours this week and minimum, total, weeks met,
+  average answer, pending items, the index with its light and its four dimensions. Times come
+  twice: as decimal hours, which a spreadsheet can add up, and as on screen ("7 h 20").
+- "Export record" on the record of a tutor: CSV of their closed weeks with hours, days, minimum,
+  whether it was met, the index and its four dimensions.
+- Tutoring dossier of a course or of one group as a PDF ("Dossier PDF" on the view of the course,
+  with the capability `local/flowsupervisor:exportdossier`): a summary first, then for each tutor
+  who they are, hours per closed week against the minimum, the index of each week with its parts,
+  forum and message counts, questions answered and work graded with their times, sessions with
+  their address and signs of a shared account; the SHA-256 fingerprint of its content at the end.
+  Counts, dates and authorship only, never a text.
+- Report for a tutor as a PDF ("Download report" on the record and on My activity), written to
+  the tutor: what is still missing to comply first (hours and days of this week, closed weeks
+  below the minimum, courses left without entering, questions and work past the deadline, and one
+  concrete step for each part of the index below green), then the detail.
+- Report builder source "Tutor activity": tutor and course fields, the closed week against the
+  minimum and the weekly index with its light and four dimensions. Only for those who see every
+  tutor.
+- Legend of the four small bars of the index under the tables of the panel and the course view,
+  and a clearer column header ("Index parts"); each bar keeps its tooltip, now numbered.
+
 ## 0.7.0 (2026112900)
 
 ### Added

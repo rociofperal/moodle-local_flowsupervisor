@@ -61,20 +61,10 @@ class panel implements \renderable, \templatable {
      * @return array
      */
     public function export_for_template(\renderer_base $output): array {
-        global $DB;
         $categorias = $this->categoryid ? [$this->categoryid] : $this->allowed;
         $filas = [];
-        $usuarios = [];
         $mapa = report::tutors($this->now, $categorias);
-        if ($mapa) {
-            $usuarios = $DB->get_records_list(
-                'user',
-                'id',
-                array_keys($mapa),
-                '',
-                'id, username, ' . implode(', ', \core_user\fields::get_name_fields())
-            );
-        }
+        $usuarios = report::users(array_keys($mapa));
         $debajo = 0;
         $vencidasr = 0;
         $vencidasc = 0;
@@ -151,8 +141,12 @@ class panel implements \renderable, \templatable {
             $w = \local_flowsupervisor\local\hours::week_start($w - 1);
         }
 
+        $exportar = fn(string $formato) => (new \moodle_url('/local/flowsupervisor/export.php', ['format' => $formato,
+            'week' => $this->weekstart, 'category' => $this->categoryid]))->out(false);
         return [
             'weeklabel' => helper::week($this->weekstart),
+            'exportexcel' => $exportar('excel'),
+            'exportcsv' => $exportar('csv'),
             'categories' => $opcionescat,
             'weeks' => $semanas,
             'action' => (new \moodle_url('/local/flowsupervisor/index.php'))->out(false),

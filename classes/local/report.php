@@ -87,6 +87,27 @@ class report {
     }
 
     /**
+     * Stops whoever may not download the figures of a tutor: those who may see their record, and
+     * the tutor themself when "My activity" is on.
+     *
+     * @param int $viewerid
+     * @param int $tutorid
+     * @param int $now
+     * @return void
+     */
+    public static function require_view_tutor(int $viewerid, int $tutorid, int $now): void {
+        if (self::can_view_tutor($viewerid, $tutorid, $now)) {
+            return;
+        }
+        $sistema = \context_system::instance();
+        if ($tutorid === $viewerid && get_config('local_flowsupervisor', 'ownactivity')) {
+            require_capability('local/flowsupervisor:viewown', $sistema, $viewerid);
+            return;
+        }
+        require_capability('local/flowsupervisor:viewall', $sistema, $viewerid);
+    }
+
+    /**
      * Tutors of the running courses, limited to some categories.
      *
      * @param int $now
@@ -104,6 +125,21 @@ class report {
             }
         }
         return $mapa;
+    }
+
+    /**
+     * Names of some people, for the screens and the exports.
+     *
+     * @param int[] $ids
+     * @return \stdClass[] id => user with id, username, email and the name fields.
+     */
+    public static function users(array $ids): array {
+        global $DB;
+        if (!$ids) {
+            return [];
+        }
+        return $DB->get_records_list('user', 'id', array_values($ids), '', 'id, username, email, '
+            . implode(', ', \core_user\fields::get_name_fields()));
     }
 
     /**

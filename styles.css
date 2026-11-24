@@ -517,6 +517,50 @@
     border-radius: 3px;
 }
 
+/* Legend of the four parts of the index under the tables. */
+.sfv-dimlegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-size: 13px;
+    color: var(--sfv-text2);
+}
+
+.sfv-dimlegend-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.sfv-dimlegend strong {
+    color: var(--sfv-text);
+    font-weight: 700;
+}
+
+.sfv-dimlegend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sfv-dimlegend-item .sfv-dim + .sfv-dim {
+    margin-left: -2px;
+}
+
+.sfv-dimkey {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 18px;
+    border-radius: 4px;
+    background: #eef0f3;
+    color: var(--sfv-text);
+    font-size: 12px;
+    font-weight: 800;
+}
+
 .sfv-bar {
     height: 8px;
     border-radius: 999px;
@@ -923,6 +967,10 @@
 
     /* The panel keeps who, this week, pending and the index; the rest is in each record. */
     .sfv .sfv-table .sfv-wide {
+        display: none;
+    }
+
+    .sfv .sfv-wide-block {
         display: none;
     }
 

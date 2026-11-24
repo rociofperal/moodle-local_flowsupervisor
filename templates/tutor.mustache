@@ -25,6 +25,7 @@
         "subtitle": "Tutor in 2 running courses · 48 active learners", "overratio": false, "ratio": 80,
         "index": {"score": "38", "light": "red", "lighttext": "Red", "dims": []},
         "weeklabel": "16 to 22 November 2026", "weeks": [], "action": "#", "userid": 2, "backurl": "#",
+        "reporturl": "#", "exporturl": "#",
         "kpis": [{"value": "0 h 40", "label": "this week", "light": "red"}],
         "chart": {"bars": [{"label": "W45", "title": "", "hours": "6 h", "height": 80, "met": true, "current": false}],
                   "minline": 60, "minlabel": "Minimum 5 h", "hasmin": true},
@@ -60,6 +61,8 @@
                     {{#weeks}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/weeks}}
                 </select>
                 <button type="submit" class="sfv-button sfv-button-primary">{{#str}}panel:show, local_flowsupervisor{{/str}}</button>
+                <a class="sfv-button" href="{{reporturl}}">{{#str}}report:button, local_flowsupervisor{{/str}}</a>
+                <a class="sfv-button" href="{{exporturl}}">{{#str}}export:tutorbutton, local_flowsupervisor{{/str}}</a>
                 {{#backurl}}<a class="sfv-button" href="{{backurl}}">{{#str}}record:back, local_flowsupervisor{{/str}}</a>{{/backurl}}
             </form>
         </div>

@@ -21,7 +21,7 @@
 
     Example context (json):
     {
-        "weeklabel": "16 to 22 November 2026", "action": "#", "ratio": 80,
+        "weeklabel": "16 to 22 November 2026", "action": "#", "ratio": 80, "exportexcel": "#", "exportcsv": "#",
         "categories": [{"value": 0, "name": "All", "selected": true}],
         "weeks": [{"value": 1, "name": "16 to 22 November 2026", "selected": true}],
         "kpis": [{"value": "14", "label": "tutors", "light": "neutral"}],
@@ -54,6 +54,8 @@
                 {{#weeks}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/weeks}}
             </select>
             <button type="submit" class="sfv-button sfv-button-primary">{{#str}}panel:show, local_flowsupervisor{{/str}}</button>
+            <a class="sfv-button" href="{{exportexcel}}">{{#str}}export:excel, local_flowsupervisor{{/str}}</a>
+            <a class="sfv-button" href="{{exportcsv}}">{{#str}}export:csv, local_flowsupervisor{{/str}}</a>
         </form>
     </div>
 
@@ -127,6 +129,7 @@
                     </tbody>
                 </table>
             </div>
+            <div class="sfv-padding sfv-wide-block">{{> local_flowsupervisor/dims_legend }}</div>
             {{/hasrows}}
             {{^hasrows}}
             <p class="sfv-padding sfv-note">{{#str}}panel:empty, local_flowsupervisor{{/str}}</p>

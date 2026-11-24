@@ -93,7 +93,16 @@ class course_view implements \renderable, \templatable {
         if ((int)$this->course->enddate) {
             $fechas .= ' – ' . userdate((int)$this->course->enddate, get_string('strftimedatefullshort', 'langconfig'));
         }
+        $opciones = [['value' => 0, 'name' => helper::str('dossier:wholecourse')]];
+        foreach (groups_get_all_groups($id) as $g) {
+            $opciones[] = ['value' => (int)$g->id, 'name' => format_string($g->name)];
+        }
         return [
+            'candossier' => has_capability('local/flowsupervisor:exportdossier', \context_course::instance($id), $this->viewerid),
+            'dossierurl' => (new \moodle_url('/local/flowsupervisor/dossier.php'))->out(false),
+            'courseid' => $id,
+            'hasgroups' => count($opciones) > 1,
+            'groups' => $opciones,
             'fullname' => format_string($this->course->fullname),
             'dates' => $fechas,
             'courseurl' => (new \moodle_url('/course/view.php', ['id' => $id]))->out(false),
