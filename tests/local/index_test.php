@@ -62,9 +62,9 @@ final class index_test extends advanced_testcase {
         }
         holidays::reset();
         $gen = $this->getDataGenerator();
-        $this->curso = $gen->create_course(['startdate' => $this->t(2026, 9, 1), 'enddate' => $this->t(2027, 6, 30)]);
         $this->tutor = $gen->create_user();
         $this->alumno = $gen->create_user();
+        $this->curso = $gen->create_course(['startdate' => $this->t(2026, 9, 1), 'enddate' => $this->t(2027, 6, 30)]);
         $gen->enrol_user($this->tutor->id, $this->curso->id, 'editingteacher');
         $gen->enrol_user($this->alumno->id, $this->curso->id, 'student');
         $this->lunes = $this->t(2026, 11, 16);

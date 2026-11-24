@@ -99,8 +99,8 @@ class index {
     /**
      * Puts the dimensions together.
      *
-     * @param array<string, float|int|null> $scores Dimension => 0 to 100, or null without data.
-     * @param array<string, int> $weights
+     * @param array $scores Dimension => score from 0 to 100, or null without data.
+     * @param array $weights Dimension => weight.
      * @return \stdClass presence, response, grading, dynamic, weights, contributions, index, level
      */
     public static function compose(array $scores, array $weights): \stdClass {
