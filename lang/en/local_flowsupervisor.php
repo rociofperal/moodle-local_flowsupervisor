@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['cachedef_tutorcourses'] = 'Running courses each user tutors';
 $string['coursehours'] = 'Course hours';
 $string['coursehours_help'] = 'Length of the course in hours. Supervisor Flow uses it when the dedication of the tutors is a percentage of the course hours.';
+$string['error:demoexists'] = 'The demo data is already on this site. Remove it first with the --purge option.';
 $string['flowsupervisor:configure'] = 'Configure Supervisor Flow';
 $string['flowsupervisor:exportdossier'] = 'Export the tutoring dossier of a group';
 $string['flowsupervisor:receivealerts'] = 'Receive tutoring alerts and the weekly summary';
