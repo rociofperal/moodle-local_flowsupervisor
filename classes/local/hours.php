@@ -311,6 +311,41 @@ final class hours {
     }
 
     /**
+     * Removes an exception to the weekly minimum.
+     *
+     * @param string $scope category or user
+     * @param int $instanceid
+     * @return void
+     */
+    public static function delete_minimum(string $scope, int $instanceid): void {
+        global $DB;
+        $DB->delete_records('local_flowsupervisor_minimum', ['scope' => $scope, 'instanceid' => $instanceid]);
+    }
+
+    /**
+     * Every exception to the weekly minimum, categories first, with the name of the category or the
+     * tutor.
+     *
+     * @return \stdClass[] scope, instanceid, name, minseconds, mindays
+     */
+    public static function list_minimums(): array {
+        global $DB;
+        $lista = [];
+        foreach ($DB->get_records('local_flowsupervisor_minimum', null, 'scope, id') as $f) {
+            if ($f->scope === 'category') {
+                $nombre = $DB->get_field('course_categories', 'name', ['id' => $f->instanceid]);
+                $nombre = $nombre === false ? '#' . $f->instanceid : format_string($nombre);
+            } else {
+                $u = \core_user::get_user((int)$f->instanceid);
+                $nombre = $u ? fullname($u) : '#' . $f->instanceid;
+            }
+            $lista[] = (object)['scope' => $f->scope, 'instanceid' => (int)$f->instanceid, 'name' => $nombre,
+                'minseconds' => (int)$f->minseconds, 'mindays' => (int)$f->mindays];
+        }
+        return $lista;
+    }
+
+    /**
      * The minimum that applies to a tutor: their own exception; otherwise the strictest exception of
      * the categories of their running courses; otherwise the site setting.
      *

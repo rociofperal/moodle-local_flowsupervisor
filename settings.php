@@ -41,6 +41,13 @@ if ($hassiteconfig) {
     ));
 
     $ADMIN->add('localplugins', new admin_externalpage(
+        'local_flowsupervisor_minimum',
+        new lang_string('minimum:title', 'local_flowsupervisor'),
+        new moodle_url('/local/flowsupervisor/minimum.php'),
+        'local/flowsupervisor:configure'
+    ));
+
+    $ADMIN->add('localplugins', new admin_externalpage(
         'local_flowsupervisor_licencia',
         new lang_string('licencia:titulo', 'local_flowsupervisor'),
         new moodle_url('/local/flowsupervisor/licencia.php'),

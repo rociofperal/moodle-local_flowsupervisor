@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.1 (2026113003)
+
+### Added
+
+- Page "Exceptions to the weekly minimum" (Site administration > Plugins > Local plugins): a
+  category or a tutor gets their own hours and days per week, listed with their names, changed or
+  removed. Until now the calculation supported them but nothing could create them. The wizard
+  points to it.
+- README for developers.
+
 ## 0.10.0 (2026113002)
 
 ### Changed

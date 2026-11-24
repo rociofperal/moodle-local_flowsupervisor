@@ -42,7 +42,7 @@ class licencia {
     /**
      * @var string Prefix of the licence keys of this product, by the FF-<slug> convention of the
      * other FormaFlow plugins (FF-FUN-...). Informative: the client never validates the key format,
-     * the server does. The definitive prefix is fixed when the server registers the plugin (B14).
+     * the server does. Confirmed by the registration on the licence server (24 November 2026).
      */
     public const PREFIJO_CLAVE = 'FF-SUP';
 
