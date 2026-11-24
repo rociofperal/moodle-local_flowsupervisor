@@ -1,9 +1,39 @@
 name: Moodle Plugin CI
 
-on: [push, pull_request]
+on: [push]
+
+# A newer push to the same branch cancels the run still going: only the last one matters.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  # Which combinations to test. Work branches get two (the oldest and the newest Moodle, one per
+  # database), enough to catch almost everything; main gets the full eighteen. GitHub Actions
+  # minutes for private repositories are limited, and every branch was spending eighteen jobs.
+  matrix:
+    runs-on: ubuntu-22.04
+    outputs:
+      include: ${{ steps.m.outputs.include }}
+    steps:
+      - id: m
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            L='[]'
+            add() { L=$(echo "$L" | sed "s/]$/,{\"php\":\"$1\",\"moodle-branch\":\"$2\",\"database\":\"$3\"}]/; s/\[,/[/"); }
+            for db in pgsql mariadb; do
+              add 8.1 MOODLE_405_STABLE $db
+              for b in MOODLE_405_STABLE MOODLE_500_STABLE MOODLE_501_STABLE; do add 8.2 $b $db; done
+              for b in MOODLE_405_STABLE MOODLE_500_STABLE MOODLE_501_STABLE MOODLE_502_STABLE MOODLE_503_STABLE; do add 8.3 $b $db; done
+            done
+          else
+            L='[{"php":"8.1","moodle-branch":"MOODLE_405_STABLE","database":"pgsql"},{"php":"8.3","moodle-branch":"MOODLE_503_STABLE","database":"mariadb"}]'
+          fi
+          echo "include=$L" >> "$GITHUB_OUTPUT"
+          echo "$L"
+
   test:
+    needs: matrix
     runs-on: ubuntu-22.04
 
     services:
@@ -35,25 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.1', '8.2', '8.3']
-        moodle-branch: ['MOODLE_405_STABLE', 'MOODLE_500_STABLE', 'MOODLE_501_STABLE', 'MOODLE_502_STABLE', 'MOODLE_503_STABLE']
-        database: [pgsql, mariadb]
-        exclude:
-          # Moodle 5.0 and later do not support PHP 8.1.
-          - moodle-branch: 'MOODLE_500_STABLE'
-            php: '8.1'
-          - moodle-branch: 'MOODLE_501_STABLE'
-            php: '8.1'
-          - moodle-branch: 'MOODLE_502_STABLE'
-            php: '8.1'
-          # Moodle 5.2's own composer.json requires PHP 8.3.
-          - moodle-branch: 'MOODLE_502_STABLE'
-            php: '8.2'
-          # Moodle 5.3 requires PHP 8.3 as well.
-          - moodle-branch: 'MOODLE_503_STABLE'
-            php: '8.1'
-          - moodle-branch: 'MOODLE_503_STABLE'
-            php: '8.2'
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
 
     steps:
       - name: Check out repository code
