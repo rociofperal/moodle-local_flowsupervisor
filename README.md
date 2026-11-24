@@ -186,6 +186,8 @@ php admin/tool/phpunit/cli/init.php
 vendor/bin/phpunit --testsuite local_flowsupervisor_testsuite
 ```
 
+(`php public/admin/tool/phpunit/cli/init.php` on Moodle 5.1 and later.)
+
 The volume test (`tests/local/volume_test.php`: 500 tutors, 100 courses, 12,500 learners; the
 panel must be built in under 2 seconds) is skipped unless `SF_VOLUME=1` is set:
 
