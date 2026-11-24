@@ -17,7 +17,8 @@
 namespace local_flowsupervisor\task;
 
 /**
- * Every ten minutes: closes idle sessions and, in log mode, reads the new log rows.
+ * Every ten minutes: closes idle sessions, in log mode reads the new log rows, and deletes the rows
+ * older than the retention years (retentionyears, 4 by default).
  *
  * @package    local_flowsupervisor
  * @copyright  2026 FormaFlow (Rocío Fernández Peral)
@@ -42,5 +43,6 @@ class maintenance extends \core\task\scheduled_task {
         $ahora = time();
         \local_flowsupervisor\local\log_reader::run($ahora);
         \local_flowsupervisor\local\hours::close_idle_sessions($ahora);
+        \local_flowsupervisor\local\retention::run($ahora);
     }
 }

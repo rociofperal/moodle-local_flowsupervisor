@@ -100,8 +100,11 @@ final class retention_test extends advanced_testcase {
         }
         global $DB;
         foreach (self::TABLAS as $tabla => $campo) {
-            $this->assertEquals(0, $DB->count_records_select('local_flowsupervisor_' . $tabla, "$campo < ?",
-                [$ahora - 2 * 365 * DAYSECS]), $tabla);
+            $this->assertEquals(0, $DB->count_records_select(
+                'local_flowsupervisor_' . $tabla,
+                "$campo < ?",
+                [$ahora - 2 * 365 * DAYSECS]
+            ), $tabla);
         }
     }
 
