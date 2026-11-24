@@ -67,9 +67,5 @@ $semana = $week ? hours::week_start($week) : report::last_week($ahora);
 $semana = min($semana, report::last_week($ahora));
 $categorias = $categoryid ? [$categoryid] : $permitidas;
 
-$nombre = clean_filename(get_string('export:filepanel', 'local_flowsupervisor', userdate(
-    $semana,
-    '%Y-%m-%d',
-    core_date::get_server_timezone()
-)));
+$nombre = clean_filename(get_string('export:filepanel', 'local_flowsupervisor', export::iso($semana)));
 \core\dataformat::download_data($nombre, $format, export::panel_columns(), export::panel_rows($ahora, $semana, $categorias));

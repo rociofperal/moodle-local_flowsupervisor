@@ -119,6 +119,8 @@ final class reports_test extends advanced_testcase {
         $this->assertSame(array_keys(export::tutor_columns()), array_keys($filas[0]));
         $ultima = report::last_week($this->ahora);
         $this->assertSame(helper::week($ultima), $filas[0]['week']);
+        $this->assertSame('2026-11-16', $filas[0]['weekstart']);
+        $this->assertSame('2026-11-09', $filas[1]['weekstart']);
         $semana = $DB->get_record('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $ultima]);
         $this->assertSame(export::hours((int)$semana->seconds), $filas[0]['hours']);
         $this->assertSame((int)$semana->days, $filas[0]['days']);

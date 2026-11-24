@@ -44,6 +44,18 @@ class export {
     }
 
     /**
+     * A date as YYYY-MM-DD in the timezone of the site, which a spreadsheet reads as a date.
+     *
+     * @param int $t
+     * @return string
+     */
+    public static function iso(int $t): string {
+        $d = new \DateTime('@' . $t);
+        $d->setTimezone(\core_date::get_server_timezone_object());
+        return $d->format('Y-m-d');
+    }
+
+    /**
      * A score as a whole number, or an empty cell without data.
      *
      * @param float|null $score
@@ -198,7 +210,7 @@ class export {
             $w = (int)$s->weekstart;
             $filas[] = [
                 'week' => helper::week($w),
-                'weekstart' => helper::date($w, '%Y-%m-%d'),
+                'weekstart' => self::iso($w),
                 'hours' => self::hours((int)$s->seconds),
                 'hourstext' => helper::hm((int)$s->seconds),
                 'days' => (int)$s->days,
