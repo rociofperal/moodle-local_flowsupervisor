@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 (2026112700)
+
+### Added
+
+- Pending items: a learner's forum post, private message to a tutor, assignment submission or quiz
+  attempt with questions graded by hand opens an item; the tutor's reply or grade closes it. Only
+  ids and times are kept, never the text. The item belongs to the tutor of the learner's group, or
+  is shared when several tutors answer for the learner.
+- Answers are due in business hours (48 by default) and measured in business hours; grading is due
+  in calendar days (7 by default) and measured in calendar time.
+- Working calendar: working days, optional working hours, the autonomous community and the local
+  holidays of the centre. National and regional holidays of 2026 and 2027 come from the BOE tables
+  (BOE-A-2025-21667 and BOE-A-2026-21254); for a later year without a table only the fixed national
+  holidays and Good Friday are used.
+- Summary per tutor: answered on time and late, open, overdue and average time.
+
 ## 0.4.1 (2026112601)
 
 ### Changed

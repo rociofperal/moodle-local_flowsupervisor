@@ -132,6 +132,59 @@ if ($hassiteconfig) {
             6
         ));
 
+        // Working calendar.
+        $settings->add(new admin_setting_heading(
+            'local_flowsupervisor/header_calendar',
+            new lang_string('settings:calendar', 'local_flowsupervisor'),
+            new lang_string('settings:calendar_desc', 'local_flowsupervisor')
+        ));
+        $regiones = ['' => new lang_string('region:none', 'local_flowsupervisor')];
+        foreach (\local_flowsupervisor\local\holidays::REGIONS as $codigo) {
+            $regiones[$codigo] = new lang_string('region:' . $codigo, 'local_flowsupervisor');
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/region',
+            new lang_string('settings:region', 'local_flowsupervisor'),
+            new lang_string('settings:region_desc', 'local_flowsupervisor'),
+            '',
+            $regiones
+        ));
+        $dias = [];
+        foreach (['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as $i => $dia) {
+            $dias[$i + 1] = new lang_string($dia, 'calendar');
+        }
+        $settings->add(new admin_setting_configmulticheckbox(
+            'local_flowsupervisor/workdays',
+            new lang_string('settings:workdays', 'local_flowsupervisor'),
+            new lang_string('settings:workdays_desc', 'local_flowsupervisor'),
+            [1 => 1, 2 => 1, 3 => 1, 4 => 1, 5 => 1],
+            $dias
+        ));
+        $horas = [];
+        for ($h = 0; $h <= 24; $h++) {
+            $horas[$h] = sprintf('%02d:00', $h);
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/workfrom',
+            new lang_string('settings:workfrom', 'local_flowsupervisor'),
+            new lang_string('settings:workfrom_desc', 'local_flowsupervisor'),
+            0,
+            $horas
+        ));
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/workto',
+            new lang_string('settings:workto', 'local_flowsupervisor'),
+            new lang_string('settings:workto_desc', 'local_flowsupervisor'),
+            24,
+            $horas
+        ));
+        $settings->add(new \local_flowsupervisor\admin\setting_localholidays(
+            'local_flowsupervisor/localholidays',
+            new lang_string('settings:localholidays', 'local_flowsupervisor'),
+            new lang_string('settings:localholidays_desc', 'local_flowsupervisor'),
+            ''
+        ));
+
         // Transparency.
         $settings->add(new admin_setting_heading(
             'local_flowsupervisor/header_transparency',

@@ -62,6 +62,15 @@ class provider implements \core_privacy\local\metadata\provider {
             'ip1' => 'privacy:metadata:flag:ip1',
             'ip2' => 'privacy:metadata:flag:ip2',
         ], 'privacy:metadata:flag');
+        $collection->add_database_table('local_flowsupervisor_pending', [
+            'courseid' => 'privacy:metadata:pending:courseid',
+            'learnerid' => 'privacy:metadata:pending:learnerid',
+            'tutorid' => 'privacy:metadata:pending:tutorid',
+            'closedby' => 'privacy:metadata:pending:closedby',
+            'timeopened' => 'privacy:metadata:pending:timeopened',
+            'timeclosed' => 'privacy:metadata:pending:timeclosed',
+            'seconds' => 'privacy:metadata:pending:seconds',
+        ], 'privacy:metadata:pending');
         $collection->add_external_location_link('licencias_formaflow', [
             'wwwroot' => 'privacy:metadata:licencias_formaflow:wwwroot',
             'siteidentifier' => 'privacy:metadata:licencias_formaflow:siteidentifier',

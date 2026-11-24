@@ -131,7 +131,7 @@ final class observer_test extends advanced_testcase {
      * @return void
      */
     public function test_message(): void {
-        $this->redirectMessages();
+        $this->redirectEmails();
         $conv = \core_message\api::create_conversation(
             \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
             [$this->alumno->id, $this->tutor->id]

@@ -61,5 +61,13 @@ function xmldb_local_flowsupervisor_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112600, 'local', 'flowsupervisor');
     }
 
+    if ($oldversion < 2026112700) {
+        // Phase 4: pending items to answer or grade.
+        if (!$dbman->table_exists('local_flowsupervisor_pending')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_flowsupervisor_pending');
+        }
+        upgrade_plugin_savepoint(true, 2026112700, 'local', 'flowsupervisor');
+    }
+
     return true;
 }

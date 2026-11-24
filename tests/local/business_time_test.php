@@ -157,7 +157,8 @@ final class business_time_test extends advanced_testcase {
      * @return void
      */
     public function test_local_holidays_validation(): void {
-        $this->assertSame([20261209 => 'Fiesta local', 20270115 => ''], holidays::parse_local("2026-12-09 Fiesta local\n\n2027-01-15"));
+        $esperado = [20261209 => 'Fiesta local', 20270115 => ''];
+        $this->assertSame($esperado, holidays::parse_local("2026-12-09 Fiesta local\n\n2027-01-15"));
         $this->assertNull(holidays::invalid_line("2026-12-09 Fiesta\n\n2027-01-15"));
         $this->assertSame('2026-02-31 Mal', holidays::invalid_line("2026-12-09 Fiesta\n2026-02-31 Mal"));
         $this->assertSame('el 9 de diciembre', holidays::invalid_line('el 9 de diciembre'));
