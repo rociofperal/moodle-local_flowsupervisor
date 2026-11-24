@@ -77,5 +77,13 @@ function xmldb_local_flowsupervisor_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112800, 'local', 'flowsupervisor');
     }
 
+    if ($oldversion < 2026113000) {
+        // Phase 7: alerts sent.
+        if (!$dbman->table_exists('local_flowsupervisor_alert')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_flowsupervisor_alert');
+        }
+        upgrade_plugin_savepoint(true, 2026113000, 'local', 'flowsupervisor');
+    }
+
     return true;
 }

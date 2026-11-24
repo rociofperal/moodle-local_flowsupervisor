@@ -53,7 +53,8 @@ class provider implements
     private const NOCOURSE = 'NOT EXISTS (SELECT 1 FROM {course} c WHERE c.id = t.courseid)';
 
     /** @var string[] Tables that belong to the tutor as a whole, all with userid. */
-    private const TUTORWIDE = ['local_flowsupervisor_session', 'local_flowsupervisor_flag', 'local_flowsupervisor_week'];
+    private const TUTORWIDE = ['local_flowsupervisor_session', 'local_flowsupervisor_flag', 'local_flowsupervisor_week',
+        'local_flowsupervisor_alert'];
 
     /** @var string[] Tables with userid and courseid. */
     private const PERCOURSE = ['local_flowsupervisor_day', 'local_flowsupervisor_index'];
@@ -112,6 +113,12 @@ class provider implements
             'weekstart' => 'privacy:metadata:index:weekstart',
             'score' => 'privacy:metadata:index:score',
         ], 'privacy:metadata:index');
+        $collection->add_database_table('local_flowsupervisor_alert', [
+            'userid' => 'privacy:metadata:alert:userid',
+            'itemkey' => 'privacy:metadata:alert:itemkey',
+            'timesent' => 'privacy:metadata:alert:timesent',
+        ], 'privacy:metadata:alert');
+        $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
         $collection->add_external_location_link('licencias_formaflow', [
             'wwwroot' => 'privacy:metadata:licencias_formaflow:wwwroot',
             'siteidentifier' => 'privacy:metadata:licencias_formaflow:siteidentifier',
@@ -366,6 +373,13 @@ class provider implements
                     ], $cursos)),
                 ];
             }
+        }
+        $avisos = $DB->get_records('local_flowsupervisor_alert', ['userid' => $userid], 'timesent, id');
+        if ($avisos) {
+            $datos['alerts'] = array_values(array_map(fn($a) => (object)[
+                'about' => $a->itemkey,
+                'sent' => transform::datetime($a->timesent),
+            ], $avisos));
         }
         $minimo = $DB->get_record('local_flowsupervisor_minimum', ['scope' => 'user', 'instanceid' => $userid]);
         if ($minimo) {

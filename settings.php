@@ -228,6 +228,47 @@ if ($hassiteconfig) {
             4
         ));
 
+        // Alerts.
+        $settings->add(new admin_setting_heading(
+            'local_flowsupervisor/header_alerts',
+            new lang_string('settings:alerts', 'local_flowsupervisor'),
+            new lang_string('settings:alerts_desc', 'local_flowsupervisor')
+        ));
+        foreach (['alertstutor', 'alertscoordination', 'weeklysummary'] as $clave) {
+            $settings->add(new admin_setting_configcheckbox(
+                'local_flowsupervisor/' . $clave,
+                new lang_string('settings:' . $clave, 'local_flowsupervisor'),
+                new lang_string('settings:' . $clave . '_desc', 'local_flowsupervisor'),
+                1
+            ));
+        }
+        $horasaviso = [];
+        for ($h = 0; $h <= 24; $h++) {
+            $horasaviso[$h] = sprintf('%02d:00', $h);
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/alertfrom',
+            new lang_string('settings:alertfrom', 'local_flowsupervisor'),
+            new lang_string('settings:alertfrom_desc', 'local_flowsupervisor'),
+            9,
+            $horasaviso
+        ));
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/alertto',
+            new lang_string('settings:alertto', 'local_flowsupervisor'),
+            new lang_string('settings:alertto_desc', 'local_flowsupervisor'),
+            18,
+            $horasaviso
+        ));
+        $settings->add(new admin_setting_configtext(
+            'local_flowsupervisor/alertgapdays',
+            new lang_string('settings:alertgapdays', 'local_flowsupervisor'),
+            new lang_string('settings:alertgapdays_desc', 'local_flowsupervisor'),
+            5,
+            PARAM_INT,
+            4
+        ));
+
         // Transparency.
         $settings->add(new admin_setting_heading(
             'local_flowsupervisor/header_transparency',
