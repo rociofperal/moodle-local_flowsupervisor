@@ -42,5 +42,6 @@ $PAGE->navbar->add($titulo);
 
 $vista = new \local_flowsupervisor\output\course_view($curso, time(), (int)$USER->id);
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('local_flowsupervisor/course', $vista->export_for_template($OUTPUT));
+$output = $PAGE->get_renderer('core');
+echo $output->render_from_template('local_flowsupervisor/course', $vista->export_for_template($output));
 echo $OUTPUT->footer();

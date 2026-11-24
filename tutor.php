@@ -55,5 +55,6 @@ $PAGE->navbar->add(fullname($tutor));
 
 $ficha = new \local_flowsupervisor\output\tutor_record($id, $ahora, $semana);
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('local_flowsupervisor/tutor', $ficha->export_for_template($OUTPUT));
+$output = $PAGE->get_renderer('core');
+echo $output->render_from_template('local_flowsupervisor/tutor', $ficha->export_for_template($output));
 echo $OUTPUT->footer();

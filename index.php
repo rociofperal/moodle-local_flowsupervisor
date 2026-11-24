@@ -60,5 +60,6 @@ $PAGE->set_heading($titulo);
 
 $panel = new \local_flowsupervisor\output\panel($ahora, $semana, $permitidas, $categoryid);
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('local_flowsupervisor/panel', $panel->export_for_template($OUTPUT));
+$output = $PAGE->get_renderer('core');
+echo $output->render_from_template('local_flowsupervisor/panel', $panel->export_for_template($output));
 echo $OUTPUT->footer();

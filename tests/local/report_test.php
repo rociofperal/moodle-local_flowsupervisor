@@ -176,33 +176,34 @@ final class report_test extends advanced_testcase {
      * @return void
      */
     public function test_templates(): void {
-        global $OUTPUT, $PAGE;
+        global $PAGE;
         $PAGE->set_url('/local/flowsupervisor/index.php');
+        $output = $PAGE->get_renderer('core');
         $this->setAdminUser();
         $this->pendiente(pending::FORUM, $this->ahora - 3 * DAYSECS, 31);
         $semana = report::last_week($this->ahora);
 
-        $html = $OUTPUT->render_from_template(
+        $html = $output->render_from_template(
             'local_flowsupervisor/panel',
-            (new panel($this->ahora, $semana, null))->export_for_template($OUTPUT)
+            (new panel($this->ahora, $semana, null))->export_for_template($output)
         );
         $this->assertStringContainsString('Isabel Sanz', $html);
 
-        $html = $OUTPUT->render_from_template(
+        $html = $output->render_from_template(
             'local_flowsupervisor/tutor',
-            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana))->export_for_template($OUTPUT)
+            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana))->export_for_template($output)
         );
         $this->assertStringContainsString('Carmen Ortega', $html);
 
-        $html = $OUTPUT->render_from_template(
+        $html = $output->render_from_template(
             'local_flowsupervisor/tutor',
-            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana, true))->export_for_template($OUTPUT)
+            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana, true))->export_for_template($output)
         );
         $this->assertStringContainsString('sfv-heat', $html);
 
-        $html = $OUTPUT->render_from_template(
+        $html = $output->render_from_template(
             'local_flowsupervisor/course',
-            (new course_view($this->curso, $this->ahora, (int)get_admin()->id))->export_for_template($OUTPUT)
+            (new course_view($this->curso, $this->ahora, (int)get_admin()->id))->export_for_template($output)
         );
         $this->assertStringContainsString('Isabel Sanz', $html);
     }
