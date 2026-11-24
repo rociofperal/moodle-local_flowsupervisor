@@ -61,6 +61,21 @@ class panel implements \renderable, \templatable {
      * @return array
      */
     public function export_for_template(\renderer_base $output): array {
+        \local_flowsupervisor\local\tutor_map::memoise(true);
+        try {
+            return $this->build($output);
+        } finally {
+            \local_flowsupervisor\local\tutor_map::memoise(false);
+        }
+    }
+
+    /**
+     * Data for the template, with the answers about courses and learners kept in memory.
+     *
+     * @param \renderer_base $output
+     * @return array
+     */
+    private function build(\renderer_base $output): array {
         $categorias = $this->categoryid ? [$this->categoryid] : $this->allowed;
         $filas = [];
         $mapa = report::tutors($this->now, $categorias);
@@ -70,8 +85,9 @@ class panel implements \renderable, \templatable {
         $vencidasc = 0;
         $respuesta = 0;
         $contestadas = 0;
+        $todas = report::rows($mapa, $this->weekstart, $this->now);
         foreach ($mapa as $userid => $cursos) {
-            $r = report::tutor_row($userid, $cursos, $this->weekstart, $this->now);
+            $r = $todas[$userid];
             $u = $usuarios[$userid];
             if ($r->selweek && !(int)$r->selweek->met) {
                 $debajo++;

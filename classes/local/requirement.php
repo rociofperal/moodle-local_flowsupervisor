@@ -157,17 +157,7 @@ final class requirement {
      * @return array<int, \stdClass>
      */
     private static function courses_between(int $tutorid, int $desde, int $hasta): array {
-        global $DB;
-        $sql = "SELECT id, fullname, shortname, category, groupmode, startdate, enddate
-                  FROM {course}
-                 WHERE id <> :site AND visible = 1 AND startdate < :hasta AND (enddate = 0 OR enddate > :desde)";
-        $cursos = [];
-        foreach ($DB->get_records_sql($sql, ['site' => SITEID, 'hasta' => $hasta, 'desde' => $desde]) as $c) {
-            if (isset(tutor_map::course_tutors((int)$c->id)[$tutorid])) {
-                $cursos[(int)$c->id] = $c;
-            }
-        }
-        return $cursos;
+        return tutor_map::courses_between($tutorid, $desde, $hasta);
     }
 
     /**

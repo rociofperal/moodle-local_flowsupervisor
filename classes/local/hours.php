@@ -320,20 +320,23 @@ final class hours {
      */
     public static function minimum_for(int $userid, int $now): \stdClass {
         global $DB;
-        if ($fila = $DB->get_record('local_flowsupervisor_minimum', ['scope' => 'user', 'instanceid' => $userid])) {
-            return (object)['minseconds' => (int)$fila->minseconds, 'mindays' => (int)$fila->mindays, 'source' => 'user'];
+        // The exceptions are few: read them all once (kept while a screen with many tutors is built).
+        $excepciones = tutor_map::remember('minimums', fn() => $DB->get_records('local_flowsupervisor_minimum'));
+        foreach ($excepciones as $fila) {
+            if ($fila->scope === 'user' && (int)$fila->instanceid === $userid) {
+                return (object)['minseconds' => (int)$fila->minseconds, 'mindays' => (int)$fila->mindays, 'source' => 'user'];
+            }
         }
         $categorias = array_unique(array_map(static function ($c) {
             return (int)$c->category;
         }, tutor_map::tutor_courses($userid, $now)));
         $mejor = null;
-        if ($categorias) {
-            [$in, $params] = $DB->get_in_or_equal($categorias);
-            $sql = "scope = 'category' AND instanceid $in";
-            foreach ($DB->get_records_select('local_flowsupervisor_minimum', $sql, $params) as $fila) {
-                if (!$mejor || [(int)$fila->minseconds, (int)$fila->mindays] > [(int)$mejor->minseconds, (int)$mejor->mindays]) {
-                    $mejor = $fila;
-                }
+        foreach ($excepciones as $fila) {
+            if ($fila->scope !== 'category' || !in_array((int)$fila->instanceid, $categorias, true)) {
+                continue;
+            }
+            if (!$mejor || [(int)$fila->minseconds, (int)$fila->mindays] > [(int)$mejor->minseconds, (int)$mejor->mindays]) {
+                $mejor = $fila;
             }
         }
         if ($mejor) {
@@ -351,12 +354,18 @@ final class hours {
      *
      * @param int $userid
      * @param int $now
+     * @param array|null $tramo Connection of the period read beforehand: [all seconds, seconds in courses, days].
      * @return \stdClass seconds, days, minseconds, mindays, missingseconds, missingdays, met, weekstart, periodend
      */
-    public static function week_progress(int $userid, int $now): \stdClass {
+    public static function week_progress(int $userid, int $now, ?array $tramo = null): \stdClass {
         [$inicio, $fin] = requirement::period_bounds($now);
         $req = requirement::for_period($userid, $inicio, $fin);
-        [$segundos, $dias] = self::span($userid, $inicio, $fin, $req->countplatform);
+        if ($tramo !== null) {
+            // Read beforehand for many tutors: [all seconds, seconds in courses, days].
+            [$segundos, $dias] = [$req->countplatform ? $tramo[0] : $tramo[1], $tramo[2]];
+        } else {
+            [$segundos, $dias] = self::span($userid, $inicio, $fin, $req->countplatform);
+        }
         return (object)[
             'weekstart' => $inicio,
             'periodend' => $fin,

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 (2026113002)
+
+### Changed
+
+- The panel of tutors and its export read the data of all the tutors at once (closed weeks, pending
+  items, connection, index, who is also a learner) instead of a dozen queries per tutor, and the
+  courses a person tutors come from their role assignments in one query instead of asking every
+  course. With 500 tutors in 100 courses and 12,500 learners the panel went from 66 s to 1.2 s.
+  Same figures as before: the export tests compare them with the tutor-by-tutor calculation.
+- Volume test (tests/local/volume_test.php), run with SF_VOLUME=1.
+
 ## 0.9.0 (2026113001)
 
 ### Added

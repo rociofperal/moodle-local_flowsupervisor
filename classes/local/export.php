@@ -148,8 +148,9 @@ class export {
         $mapa = report::tutors($now, $categorias);
         $usuarios = report::users(array_keys($mapa));
         $filas = [];
+        $todas = report::rows($mapa, $weekstart, $now);
         foreach ($mapa as $userid => $cursos) {
-            $r = report::tutor_row($userid, $cursos, $weekstart, $now);
+            $r = $todas[$userid];
             $u = $usuarios[$userid];
             $filas[] = [
                 'fullname' => fullname($u),

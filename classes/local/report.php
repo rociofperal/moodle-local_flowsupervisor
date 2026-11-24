@@ -272,21 +272,36 @@ class report {
             $alumnos += count(tutor_map::learners($userid, $id));
             $inicio = min($inicio, (int)$todos[$id]->startdate);
         }
-        $semanas = self::closed_weeks($userid, hours::week_start($now));
+        $p = self::$pre;
+        $semanas = $p && array_key_exists($userid, $p->closed) ? $p->closed[$userid]
+            : self::closed_weeks($userid, hours::week_start($now));
         $desde = hours::week_start($now) - self::WEEKS * WEEKSECS;
-        $resumen = pending::summary($userid, $desde, $now + 1, $now);
-        $abiertos = self::open_items($userid, $now);
+        $resumen = $p ? pending::summarise($p->period[$userid] ?? [], $userid, $now)
+            : pending::summary($userid, $desde, $now + 1, $now);
+        $abiertos = $p ? self::filter_open($p->open, $userid, $now) : self::open_items($userid, $now);
         $vencidos = array_filter($abiertos, fn($i) => $i->overdue);
-        $elegida = $DB->get_record('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $weekstart]);
+        $elegida = $p ? ($p->selweek[$userid] ?? false)
+            : $DB->get_record('local_flowsupervisor_week', ['userid' => $userid, 'weekstart' => $weekstart]);
+        $total = 0;
+        if ($p) {
+            $desdedia = hours::day_start($inicio);
+            foreach ($p->totals[$userid] ?? [] as $dia => $segundos) {
+                if ($dia >= $desdedia) {
+                    $total += $segundos;
+                }
+            }
+        } else {
+            $total = hours::total_seconds($userid, $inicio);
+        }
         return (object)[
             'userid' => $userid,
             'courses' => $cursos,
             'learners' => $alumnos,
             'load' => tutor_map::load($userid, $now),
             'overratio' => tutor_map::over_ratio($userid, $now),
-            'alsolearner' => self::also_learner($userid, $now),
-            'week' => hours::week_progress($userid, $now),
-            'total' => hours::total_seconds($userid, $inicio),
+            'alsolearner' => $p ? isset($p->learners[$userid]) : self::also_learner($userid, $now),
+            'week' => hours::week_progress($userid, $now, $p ? ($p->span[$userid] ?? [0, 0, 0]) : null),
+            'total' => $total,
             'weeksmet' => count(array_filter($semanas, fn($s) => (int)$s->met)),
             'weekscount' => count($semanas),
             'avgresponse' => $resumen->response->avgseconds,
@@ -296,8 +311,189 @@ class report {
             'overdueresponse' => count(array_filter($vencidos, fn($i) => pending::is_response($i->type))),
             'overduegrading' => count(array_filter($vencidos, fn($i) => !pending::is_response($i->type))),
             'selweek' => $elegida ?: null,
-            'index' => self::index_of($userid, 0, $weekstart, $now),
+            'index' => $p && isset($p->index[$userid]) ? $p->index[$userid] : self::index_of($userid, 0, $weekstart, $now),
         ];
+    }
+
+    /** @var \stdClass|null Data of many tutors read at once by rows(); null otherwise. */
+    private static $pre = null;
+
+    /**
+     * The rows of the panel for many tutors: the same figures as tutor_row(), with the data of all of
+     * them read in a few queries instead of a dozen per tutor (the panel must open in under 2 seconds
+     * with 500 tutors).
+     *
+     * @param array $mapa userid => course ids shown.
+     * @param int $weekstart
+     * @param int $now
+     * @return \stdClass[] userid => row
+     */
+    public static function rows(array $mapa, int $weekstart, int $now): array {
+        $propio = !tutor_map::memoising();
+        if ($propio) {
+            tutor_map::memoise(true);
+        }
+        try {
+            self::$pre = self::prefetch($mapa, $weekstart, $now);
+            $filas = [];
+            foreach ($mapa as $userid => $cursos) {
+                $filas[(int)$userid] = self::tutor_row((int)$userid, $cursos, $weekstart, $now);
+            }
+            return $filas;
+        } finally {
+            self::$pre = null;
+            if ($propio) {
+                tutor_map::memoise(false);
+            }
+        }
+    }
+
+    /**
+     * Reads the data of many tutors at once.
+     *
+     * @param array $mapa userid => course ids shown.
+     * @param int $weekstart
+     * @param int $now
+     * @return \stdClass closed, selweek, period, open, totals, learners, span, index
+     */
+    private static function prefetch(array $mapa, int $weekstart, int $now): \stdClass {
+        global $DB;
+        $p = (object)['closed' => [], 'selweek' => [], 'period' => [], 'open' => [], 'totals' => [], 'learners' => [],
+            'span' => [], 'index' => []];
+        $ids = array_map('intval', array_keys($mapa));
+        if (!$ids) {
+            return $p;
+        }
+        [$in, $pin] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'u');
+        $actual = hours::week_start($now);
+
+        // Closed weeks: the last WEEKS of each tutor within half a year; tutors with gaps are asked
+        // one by one by tutor_row(), so the result is the same as closed_weeks().
+        $donde = "userid $in AND weekstart < :act AND weekstart >= :desde";
+        $campos = 'id, userid, weekstart, seconds, days, minseconds, mindays, met';
+        $params = $pin + ['act' => $actual, 'desde' => $actual - 26 * WEEKSECS];
+        $filas = $DB->get_records_select('local_flowsupervisor_week', $donde, $params, 'userid, weekstart DESC', $campos);
+        $porusuario = [];
+        foreach ($filas as $f) {
+            $porusuario[(int)$f->userid][] = $f;
+        }
+        foreach ($porusuario as $u => $lista) {
+            if (count($lista) >= self::WEEKS) {
+                $p->closed[$u] = array_reverse(array_slice($lista, 0, self::WEEKS));
+            }
+        }
+        foreach ($ids as $u) {
+            if (!isset($porusuario[$u])) {
+                $p->closed[$u] = [];
+                if ($DB->record_exists_select('local_flowsupervisor_week', 'userid = ? AND weekstart < ?', [$u, $actual])) {
+                    unset($p->closed[$u]);
+                }
+            }
+        }
+        $elegidas = $DB->get_records_select('local_flowsupervisor_week', "userid $in AND weekstart = :ws", $pin + ['ws' => $weekstart]);
+        foreach ($elegidas as $f) {
+            $p->selweek[(int)$f->userid] = $f;
+        }
+
+        // Pending items: those of the last WEEKS for the summary, and every open one.
+        [$inv, $pv] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'v');
+        $sql = "SELECT * FROM {local_flowsupervisor_pending}
+                 WHERE timeopened >= :desde AND timeopened < :hasta
+                   AND (closedby $in OR (timeclosed = 0 AND (tutorid = 0 OR tutorid $inv)))";
+        foreach ($DB->get_records_sql($sql, $pin + $pv + ['desde' => $actual - self::WEEKS * WEEKSECS, 'hasta' => $now + 1]) as $f) {
+            // The same rows pending::summary() reads for each tutor: closed by them, or still open and theirs.
+            if ((int)$f->timeclosed > 0) {
+                $p->period[(int)$f->closedby][(int)$f->id] = $f;
+            } else if ((int)$f->tutorid === 0) {
+                foreach ($ids as $u) {
+                    $p->period[$u][(int)$f->id] = $f;
+                }
+            } else {
+                $p->period[(int)$f->tutorid][(int)$f->id] = $f;
+            }
+        }
+        $sql = "SELECT * FROM {local_flowsupervisor_pending} WHERE timeclosed = 0 AND (tutorid = 0 OR tutorid $in)
+              ORDER BY timeopened, id";
+        foreach ($DB->get_records_sql($sql, $pin) as $f) {
+            $f->elapsed = pending::elapsed($f->type, (int)$f->timeopened, $now);
+            $f->overdue = (int)$f->deadline < $now;
+            $p->open[] = $f;
+        }
+
+        // Connection per day since the earliest start of their courses, and in the running period.
+        $cursos = tutor_map::running_courses($now);
+        $inicio = $now;
+        foreach ($mapa as $lista) {
+            foreach ($lista as $id) {
+                $inicio = min($inicio, (int)$cursos[$id]->startdate);
+            }
+        }
+        [$pdesde, $phasta] = requirement::period_bounds($now);
+        $sql = "SELECT id, userid, day, daystart, courseid, seconds, sessions
+                  FROM {local_flowsupervisor_day}
+                 WHERE userid $in AND daystart >= :desde";
+        $rs = $DB->get_recordset_sql($sql, $pin + ['desde' => min(hours::day_start($inicio), $pdesde)]);
+        $diasperiodo = [];
+        foreach ($rs as $f) {
+            $u = (int)$f->userid;
+            $p->totals[$u][(int)$f->daystart] = ($p->totals[$u][(int)$f->daystart] ?? 0) + (int)$f->seconds;
+            if ((int)$f->daystart >= $pdesde && (int)$f->daystart < $phasta) {
+                $p->span[$u] = $p->span[$u] ?? [0, 0, 0];
+                $p->span[$u][0] += (int)$f->seconds;
+                if ((int)$f->courseid !== 0) {
+                    $p->span[$u][1] += (int)$f->seconds;
+                }
+                if ((int)$f->seconds > 0 || (int)$f->sessions > 0) {
+                    $diasperiodo[$u][(int)$f->day] = true;
+                }
+            }
+        }
+        $rs->close();
+        foreach ($diasperiodo as $u => $dias) {
+            $p->span[$u][2] = count($dias);
+        }
+
+        // Who is also a learner, and the saved index of the week.
+        $roles = tutor_map::learner_role_ids();
+        if ($roles) {
+            [$inr, $pr] = $DB->get_in_or_equal($roles, SQL_PARAMS_NAMED, 'r');
+            $sql = "SELECT DISTINCT ra.userid
+                      FROM {role_assignments} ra
+                      JOIN {context} x ON x.id = ra.contextid AND x.contextlevel = :nivel
+                      JOIN {course} c ON c.id = x.instanceid
+                     WHERE ra.userid $in AND ra.roleid $inr AND c.visible = 1
+                       AND c.startdate <= :a1 AND (c.enddate = 0 OR c.enddate >= :a2)";
+            foreach ($DB->get_fieldset_sql($sql, $pin + $pr + ['nivel' => CONTEXT_COURSE, 'a1' => $now, 'a2' => $now]) as $u) {
+                $p->learners[(int)$u] = true;
+            }
+        }
+        $donde = "userid $in AND weekstart = :ws AND courseid = 0";
+        foreach ($DB->get_records_select('local_flowsupervisor_index', $donde, $pin + ['ws' => $weekstart]) as $f) {
+            $r = index::from_record($f);
+            $r->snapshot = true;
+            $p->index[(int)$f->userid] = $r;
+        }
+        return $p;
+    }
+
+    /**
+     * Open items a tutor answers for, from a list read beforehand, oldest first.
+     *
+     * @param \stdClass[] $abiertos Open pending rows with elapsed and overdue.
+     * @param int $userid
+     * @param int $now
+     * @return \stdClass[]
+     */
+    private static function filter_open(array $abiertos, int $userid, int $now): array {
+        $items = [];
+        foreach ($abiertos as $f) {
+            $suyo = (int)$f->tutorid === $userid;
+            $compartido = (int)$f->tutorid === 0 && pending::answers_for($userid, (int)$f->courseid, (int)$f->learnerid);
+            if ($suyo || $compartido) {
+                $items[] = clone $f;
+            }
+        }
+        return $items;
     }
 
     /**

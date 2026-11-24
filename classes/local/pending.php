@@ -270,9 +270,6 @@ final class pending {
      */
     public static function summary(int $tutorid, int $desde, int $hasta, int $ahora, ?int $courseid = null): \stdClass {
         global $DB;
-        $vacio = fn() => (object)['closed' => 0, 'ontime' => 0, 'late' => 0, 'open' => 0, 'overdue' => 0,
-            'avgseconds' => 0, 'totalseconds' => 0];
-        $r = (object)['response' => $vacio(), 'grading' => $vacio()];
         $sql = "SELECT *
                   FROM {local_flowsupervisor_pending}
                  WHERE timeopened >= :desde AND timeopened < :hasta
@@ -282,7 +279,22 @@ final class pending {
             $sql .= ' AND courseid = :curso';
             $params['curso'] = $courseid;
         }
-        $filas = $DB->get_records_sql($sql, $params);
+        return self::summarise($DB->get_records_sql($sql, $params), $tutorid, $ahora);
+    }
+
+    /**
+     * The summary of a tutor from the rows summary() reads (also used by the panel, which reads the
+     * rows of every tutor at once).
+     *
+     * @param \stdClass[] $filas
+     * @param int $tutorid
+     * @param int $ahora
+     * @return \stdClass As summary().
+     */
+    public static function summarise(array $filas, int $tutorid, int $ahora): \stdClass {
+        $vacio = fn() => (object)['closed' => 0, 'ontime' => 0, 'late' => 0, 'open' => 0, 'overdue' => 0,
+            'avgseconds' => 0, 'totalseconds' => 0];
+        $r = (object)['response' => $vacio(), 'grading' => $vacio()];
         foreach ($filas as $fila) {
             $g = self::is_response($fila->type) ? $r->response : $r->grading;
             if ((int)$fila->timeclosed > 0) {
