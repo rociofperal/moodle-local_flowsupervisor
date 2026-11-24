@@ -159,7 +159,7 @@
         <FIELD NAME="wgrading" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="wdynamic" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="score" TYPE="number" LENGTH="5" NOTNULL="false" SEQUENCE="false" DECIMALS="2" COMMENT="The index, null without data"/>
-        <FIELD NAME="light" TYPE="char" LENGTH="5" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="green, amber, red or empty"/>
+        <FIELD NAME="light" TYPE="char" LENGTH="5" NOTNULL="true" SEQUENCE="false" COMMENT="green, amber, red or empty"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
