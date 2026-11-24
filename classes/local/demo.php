@@ -235,6 +235,11 @@ final class demo {
             $id = $plugin->add_default_instance(get_course($courseid));
             $instancia = $DB->get_record('enrol', ['id' => $id], '*', MUST_EXIST);
         }
+        if ((int)$instancia->customint1) {
+            // No welcome message to people who do not exist.
+            $DB->set_field('enrol', 'customint1', 0, ['id' => $instancia->id]);
+            $instancia->customint1 = 0;
+        }
         $plugin->enrol_user($instancia, $userid, $roleid);
     }
 
@@ -777,6 +782,7 @@ final class demo {
             $DB->delete_records_list('local_flowsupervisor_week', 'userid', $ids);
             $DB->delete_records_select('local_flowsupervisor_minimum', "scope = 'user' AND instanceid $in", $params);
             self::purge_conversations($ids);
+            $DB->delete_records_list('notifications', 'useridto', $ids);
         }
 
         foreach ($cursos as $courseid) {
