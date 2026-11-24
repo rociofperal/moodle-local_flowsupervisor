@@ -240,6 +240,17 @@ if ($hassiteconfig) {
             new lang_string('settings:ownactivity_desc', 'local_flowsupervisor'),
             1
         ));
+        $anios = [0 => new lang_string('never')];
+        for ($i = 1; $i <= 10; $i++) {
+            $anios[$i] = $i;
+        }
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/retentionyears',
+            new lang_string('settings:retentionyears', 'local_flowsupervisor'),
+            new lang_string('settings:retentionyears_desc', 'local_flowsupervisor'),
+            4,
+            $anios
+        ));
     }
 
     $ADMIN->add('localplugins', $settings);

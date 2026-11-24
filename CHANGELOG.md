@@ -18,6 +18,24 @@
   sees.
 - Same design as the record view of FUNDAE Flow and the Tutor Flow dashboard: theme colour band,
   white cards, Manrope (bundled, OFL), works with dark themes and on mobile.
+## Unreleased (phase 9 and demo)
+
+### Added
+
+- Demo data (`local\demo`, `cli/demo.php --create` and `--purge`): a category with four running courses
+  (one with separate groups, one with learners and no tutor), five tutors with different profiles
+  (excellent, average and over the ratio of 80, falling since the middle of the period, irregular,
+  almost absent), 150 learners and twelve weeks of connection time, pending items linked to real
+  forum posts, messages, submissions and quiz attempts, the tutors' own initiatives, closed periods
+  and the weekly index. Everything carries the prefix `sfdemo` and the purge removes it all and gives
+  back the tracking start of the site.
+- Full privacy API: tutor-wide data (sessions, shared-account flags, closed periods, the tutor's own
+  minimum, platform time and the index for all courses) in the system context; connection time, index
+  and pending items of a course in that course; rows of a deleted course in the system context.
+  Deleting a learner deletes their pending items; deleting a tutor takes them out of the items, which
+  are kept for the learner. The minimum exceptions are declared too.
+- Retention: the maintenance task deletes the rows older than the `retentionyears` setting (4 years by
+  default; 0 keeps everything).
 
 ## 0.6.0 (2026112800)
 
