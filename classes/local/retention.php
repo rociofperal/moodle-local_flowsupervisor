@@ -35,6 +35,7 @@ final class retention {
         'local_flowsupervisor_flag' => 'timecreated',
         'local_flowsupervisor_index' => 'weekstart',
         'local_flowsupervisor_pending' => 'timeopened',
+        'local_flowsupervisor_alert' => 'timesent',
     ];
 
     /**

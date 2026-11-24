@@ -26,6 +26,22 @@
 - Legend of the four small bars of the index under the tables of the panel and the course view,
   and a clearer column header ("Index parts"); each bar keeps its tooltip, now numbered.
 
+## 0.8.0 (2026113000)
+
+### Added
+
+- Reminders to tutors (Moodle messages): questions halfway to the 48 business-hour deadline and
+  submissions halfway to the grading deadline; on Thursday, the hours and days still missing for
+  the weekly minimum.
+- Alerts to coordination (capability receivealerts in the category), grouped in one message per
+  run: deadlines passed, tutor several working days without entering a course with learners,
+  course with learners and no tutor, tutor over 80 learners, possibly shared account, week closed
+  below the minimum.
+- Monday summary of the past week for coordination, with a link to the panel.
+- Right to digital disconnection: nothing is sent on non-working days, holidays or outside the
+  alert hours (settings, 9 to 18 by default). Every alert is recorded and never sent twice
+  (table local_flowsupervisor_alert, in the privacy API and the retention).
+
 ## 0.7.0 (2026112900)
 
 ### Added

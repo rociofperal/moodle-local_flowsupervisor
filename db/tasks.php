@@ -56,4 +56,14 @@ $tasks = [
         'month' => '*',
         'dayofweek' => '*',
     ],
+    [
+        // Alerts: every quarter of an hour; they only go out on working days inside the alert hours.
+        'classname' => 'local_flowsupervisor\task\send_alerts',
+        'blocking' => 0,
+        'minute' => '*/15',
+        'hour' => '*',
+        'day' => '*',
+        'month' => '*',
+        'dayofweek' => '*',
+    ],
 ];

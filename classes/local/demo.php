@@ -436,7 +436,10 @@ final class demo {
     private static function connection(int $userid, array $pesos, int $ws, int $w, float $q, string $ip, int $hoy): void {
         global $DB;
         $dias = max(1, (int)round(1 + 4 * $q));
-        $total = $q * 7 * HOURSECS;
+        // Scaled to the minimum the site really asks for that week, so the profiles keep their
+        // meaning whatever the dedication rules are (an excellent tutor stays above it).
+        $minimo = requirement::for_period($userid, $ws, hours::week_end($ws))->minseconds;
+        $total = $q * max(7 * HOURSECS, 1.2 * $minimo);
         $suma = array_sum($pesos);
         for ($j = 0; $j < $dias; $j++) {
             $inicio = self::at($ws, ($w + 2 * $j) % 5, 9 + ($j + $w) % 4, (7 * $j) % 60);
