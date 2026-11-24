@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (phase 8)
+## 0.9.0 (2026113001)
 
 ### Added
 
@@ -60,7 +60,7 @@
   sees.
 - Same design as the record view of FUNDAE Flow and the Tutor Flow dashboard: theme colour band,
   white cards, Manrope (bundled, OFL), works with dark themes and on mobile.
-## Unreleased (phase 9 and demo)
+## 0.7.0, also (phase 9: privacy, retention and demo data)
 
 ### Added
 
