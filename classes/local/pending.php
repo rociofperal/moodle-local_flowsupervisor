@@ -195,7 +195,7 @@ final class pending {
      * @param int $learnerid
      * @return bool
      */
-    private static function answers_for(int $tutorid, int $courseid, int $learnerid): bool {
+    public static function answers_for(int $tutorid, int $courseid, int $learnerid): bool {
         return isset(tutor_map::course_tutors($courseid)[$tutorid]) && isset(tutor_map::learners($tutorid, $courseid)[$learnerid]);
     }
 

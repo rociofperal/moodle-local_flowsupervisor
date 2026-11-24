@@ -24,6 +24,14 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// The panel of tutors, under Reports: visible to whoever may see every tutor of the site.
+$ADMIN->add('reports', new admin_externalpage(
+    'local_flowsupervisor_panel',
+    new lang_string('panel:title', 'local_flowsupervisor'),
+    new moodle_url('/local/flowsupervisor/index.php'),
+    'local/flowsupervisor:viewall'
+));
+
 if ($hassiteconfig) {
     $ADMIN->add('localplugins', new admin_externalpage(
         'local_flowsupervisor_wizard',

@@ -182,20 +182,28 @@ final class report_test extends advanced_testcase {
         $this->pendiente(pending::FORUM, $this->ahora - 3 * DAYSECS, 31);
         $semana = report::last_week($this->ahora);
 
-        $html = $OUTPUT->render_from_template('local_flowsupervisor/panel',
-            (new panel($this->ahora, $semana, null))->export_for_template($OUTPUT));
+        $html = $OUTPUT->render_from_template(
+            'local_flowsupervisor/panel',
+            (new panel($this->ahora, $semana, null))->export_for_template($OUTPUT)
+        );
         $this->assertStringContainsString('Isabel Sanz', $html);
 
-        $html = $OUTPUT->render_from_template('local_flowsupervisor/tutor',
-            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana))->export_for_template($OUTPUT));
+        $html = $OUTPUT->render_from_template(
+            'local_flowsupervisor/tutor',
+            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana))->export_for_template($OUTPUT)
+        );
         $this->assertStringContainsString('Carmen Ortega', $html);
 
-        $html = $OUTPUT->render_from_template('local_flowsupervisor/tutor',
-            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana, true))->export_for_template($OUTPUT));
+        $html = $OUTPUT->render_from_template(
+            'local_flowsupervisor/tutor',
+            (new tutor_record((int)$this->tutor->id, $this->ahora, $semana, true))->export_for_template($OUTPUT)
+        );
         $this->assertStringContainsString('sfv-heat', $html);
 
-        $html = $OUTPUT->render_from_template('local_flowsupervisor/course',
-            (new course_view($this->curso, $this->ahora, (int)get_admin()->id))->export_for_template($OUTPUT));
+        $html = $OUTPUT->render_from_template(
+            'local_flowsupervisor/course',
+            (new course_view($this->curso, $this->ahora, (int)get_admin()->id))->export_for_template($OUTPUT)
+        );
         $this->assertStringContainsString('Isabel Sanz', $html);
     }
 }

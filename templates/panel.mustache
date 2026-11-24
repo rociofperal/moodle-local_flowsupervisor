@@ -1,0 +1,138 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_flowsupervisor/panel
+
+    Panel of tutors: filters, headline figures and one row per tutor.
+
+    Example context (json):
+    {
+        "weeklabel": "16 to 22 November 2026", "action": "#", "ratio": 80,
+        "categories": [{"value": 0, "name": "All", "selected": true}],
+        "weeks": [{"value": 1, "name": "16 to 22 November 2026", "selected": true}],
+        "kpis": [{"value": "14", "label": "tutors", "light": "neutral"}],
+        "hasrows": true, "hasnotutor": false, "notutor": [],
+        "rows": [
+            {"fullname": "Ana Ruiz", "username": "aruiz", "initials": "AR", "url": "#", "alsolearner": false,
+             "courses": 3, "learners": 62, "load": 62, "overratio": false, "weekhours": "7 h 20", "weekmin": "5 h",
+             "weeklight": "green", "total": "96 h", "weeksmet": "10 of 10", "avgresponse": "5 h 10", "open": 1,
+             "overdue": 0,
+             "index": {"score": "92", "light": "green", "lighttext": "Green",
+                       "dims": [{"light": "green", "title": "Presence: 100"}]
+             }
+            }
+        ]
+    }
+}}
+<div class="sfv">
+    <div class="sfv-head">
+        <div class="sfv-head-left">
+            <div class="sfv-line"><span>Supervisor Flow</span><span>{{weeklabel}}</span></div>
+            <h2 class="sfv-h1">{{#str}}panel:title, local_flowsupervisor{{/str}}</h2>
+        </div>
+        <form class="sfv-filters" method="get" action="{{action}}">
+            <label class="sr-only" for="sfv-category">{{#str}}panel:category, local_flowsupervisor{{/str}}</label>
+            <select id="sfv-category" name="category" class="sfv-select">
+                {{#categories}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/categories}}
+            </select>
+            <label class="sr-only" for="sfv-week">{{#str}}panel:week, local_flowsupervisor{{/str}}</label>
+            <select id="sfv-week" name="week" class="sfv-select">
+                {{#weeks}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/weeks}}
+            </select>
+            <button type="submit" class="sfv-button sfv-button-primary">{{#str}}panel:show, local_flowsupervisor{{/str}}</button>
+        </form>
+    </div>
+
+    <div class="sfv-body">
+        {{> local_flowsupervisor/kpis }}
+
+        {{#hasnotutor}}
+        <div class="sfv-warning">
+            <strong>{{#str}}panel:notutor_title, local_flowsupervisor{{/str}}</strong>
+            {{#notutor}}<a href="{{url}}">{{name}}</a>{{/notutor}}
+        </div>
+        {{/hasnotutor}}
+
+        <div class="sfv-card sfv-nopadding">
+            <div class="sfv-title-row sfv-padding">
+                <h3>{{#str}}panel:tutors, local_flowsupervisor{{/str}}</h3>
+                <div class="sfv-legend">
+                    <span><span class="sfv-dot sfv-bg-green" aria-hidden="true"></span>{{#str}}light:green, local_flowsupervisor{{/str}}</span>
+                    <span><span class="sfv-dot sfv-bg-amber" aria-hidden="true"></span>{{#str}}light:amber, local_flowsupervisor{{/str}}</span>
+                    <span><span class="sfv-dot sfv-bg-red" aria-hidden="true"></span>{{#str}}light:red, local_flowsupervisor{{/str}}</span>
+                </div>
+            </div>
+            {{#hasrows}}
+            <div class="sfv-table-wrap">
+                <table class="sfv-table table-reboot">
+                    <caption class="sr-only">{{#str}}panel:tutors, local_flowsupervisor{{/str}}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}panel:col_tutor, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}panel:col_courses, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}panel:col_learners, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-wide">{{#str}}panel:col_thisweek, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}panel:col_total, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}panel:col_weeksmet, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}panel:col_response, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num">{{#str}}panel:col_pending, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-wide">{{#str}}panel:col_dimensions, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num">{{#str}}panel:col_index, local_flowsupervisor{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#rows}}
+                        <tr>
+                            <th scope="row" class="sfv-who-cell">
+                                <span class="sfv-who">
+                                    <span class="sfv-avatar" aria-hidden="true">{{initials}}</span>
+                                    <span>
+                                        <a class="sfv-name" href="{{url}}">{{fullname}}</a>
+                                        <small>{{username}}{{#alsolearner}} · {{#str}}panel:alsolearner, local_flowsupervisor{{/str}}{{/alsolearner}}</small>
+                                    </span>
+                                </span>
+                            </th>
+                            <td class="sfv-num sfv-mono sfv-wide">{{courses}}</td>
+                            <td class="sfv-num sfv-mono sfv-wide">
+                                {{#overratio}}<span class="sfv-pill sfv-status-amber" title="{{#str}}panel:overratio, local_flowsupervisor, {{ratio}}{{/str}}">{{load}}</span>{{/overratio}}
+                                {{^overratio}}{{learners}}{{/overratio}}
+                            </td>
+                            <td class="sfv-wide"><span class="sfv-pill sfv-status-{{weeklight}} sfv-mono">{{weekhours}} / {{weekmin}}</span></td>
+                            <td class="sfv-num sfv-mono sfv-wide">{{total}}</td>
+                            <td class="sfv-num sfv-mono sfv-wide">{{weeksmet}}</td>
+                            <td class="sfv-num sfv-mono sfv-wide">{{avgresponse}}</td>
+                            <td class="sfv-num sfv-mono">{{open}}{{#overdue}} <span class="sfv-pill sfv-status-red" title="{{#str}}panel:overdue, local_flowsupervisor{{/str}}">{{overdue}}</span>{{/overdue}}</td>
+                            <td class="sfv-wide">
+                                <span class="sfv-dims">
+                                    {{#index.dims}}<span class="sfv-dim sfv-bg-{{light}}" title="{{title}}"><span class="sr-only">{{title}}</span></span>{{/index.dims}}
+                                </span>
+                            </td>
+                            <td class="sfv-num"><span class="sfv-score sfv-status-{{index.light}}" title="{{index.lighttext}}">{{index.score}}</span></td>
+                        </tr>
+                        {{/rows}}
+                    </tbody>
+                </table>
+            </div>
+            {{/hasrows}}
+            {{^hasrows}}
+            <p class="sfv-padding sfv-note">{{#str}}panel:empty, local_flowsupervisor{{/str}}</p>
+            {{/hasrows}}
+        </div>
+
+        <p class="sfv-note">{{#str}}panel:note, local_flowsupervisor{{/str}}</p>
+    </div>
+</div>

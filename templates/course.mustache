@@ -1,0 +1,95 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_flowsupervisor/course
+
+    View of a course: its tutors and groups, coverage and open items.
+
+    Example context (json):
+    {
+        "fullname": "Basic safety", "dates": "1/09/26 – 30/06/27", "courseurl": "#", "weeklabel": "16 to 22 November 2026",
+        "kpis": [{"value": "28", "label": "active learners", "light": "neutral"}],
+        "hastutors": true,
+        "tutors": [{"fullname": "Ana Ruiz", "initials": "AR", "url": "#", "groups": "G2", "learners": 28,
+                    "week": "2 h 10", "index": {"score": "34", "light": "red", "lighttext": "Red", "dims": []}
+                   }
+        ],
+        "hasitems": false, "items": []
+    }
+}}
+<div class="sfv">
+    <div class="sfv-head">
+        <div class="sfv-head-left">
+            <div class="sfv-line"><span>{{#str}}course:title, local_flowsupervisor{{/str}}</span><span>{{dates}}</span></div>
+            <h2 class="sfv-h1">{{fullname}}</h2>
+        </div>
+        <div class="sfv-head-right">
+            <a class="sfv-button" href="{{courseurl}}">{{#str}}course:open, local_flowsupervisor{{/str}}</a>
+        </div>
+    </div>
+
+    <div class="sfv-body">
+        {{> local_flowsupervisor/kpis }}
+
+        <div class="sfv-card sfv-nopadding">
+            <div class="sfv-title-row sfv-padding">
+                <h3>{{#str}}course:tutors, local_flowsupervisor{{/str}}</h3>
+                <span class="sfv-note">{{#str}}course:indexweek, local_flowsupervisor, {{weeklabel}}{{/str}}</span>
+            </div>
+            {{#hastutors}}
+            <div class="sfv-table-wrap">
+                <table class="sfv-table table-reboot">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}panel:col_tutor, local_flowsupervisor{{/str}}</th>
+                            <th scope="col">{{#str}}course:col_groups, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num">{{#str}}panel:col_learners, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num">{{#str}}course:col_week, local_flowsupervisor{{/str}}</th>
+                            <th scope="col">{{#str}}panel:col_dimensions, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num">{{#str}}panel:col_index, local_flowsupervisor{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#tutors}}
+                        <tr>
+                            <th scope="row" class="sfv-who-cell">
+                                <span class="sfv-who">
+                                    <span class="sfv-avatar" aria-hidden="true">{{initials}}</span>
+                                    {{#url}}<a class="sfv-name" href="{{url}}">{{fullname}}</a>{{/url}}{{^url}}<span class="sfv-name">{{fullname}}</span>{{/url}}
+                                </span>
+                            </th>
+                            <td>{{groups}}</td>
+                            <td class="sfv-num sfv-mono">{{learners}}</td>
+                            <td class="sfv-num sfv-mono">{{week}}</td>
+                            <td><span class="sfv-dims">{{#index.dims}}<span class="sfv-dim sfv-bg-{{light}}" title="{{title}}"><span class="sr-only">{{title}}</span></span>{{/index.dims}}</span></td>
+                            <td class="sfv-num"><span class="sfv-score sfv-status-{{index.light}}" title="{{index.lighttext}}">{{index.score}}</span></td>
+                        </tr>
+                        {{/tutors}}
+                    </tbody>
+                </table>
+            </div>
+            {{/hastutors}}
+            {{^hastutors}}<p class="sfv-padding sfv-note">{{#str}}course:notutors, local_flowsupervisor{{/str}}</p>{{/hastutors}}
+        </div>
+
+        <div class="sfv-card">
+            <div class="sfv-title-row"><h3>{{#str}}course:items, local_flowsupervisor{{/str}}</h3></div>
+            {{#hasitems}}{{> local_flowsupervisor/items }}{{/hasitems}}
+            {{^hasitems}}<p class="sfv-note">{{#str}}record:noitems, local_flowsupervisor{{/str}}</p>{{/hasitems}}
+        </div>
+    </div>
+</div>

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 (2026112900)
+
+### Added
+
+- Panel of tutors (Reports, and in each category for coordination): headline figures, week and
+  category filters, and one row per tutor with courses, learners (warning over 80), hours this
+  week against the minimum, total, weeks met, average answer, pending items and the index with
+  its four dimensions.
+- Record of a tutor: hours per week against the minimum, calendar of connections of the last three
+  months, what the index is made of (score, weight and points of each dimension), index per
+  course, oldest pending items with a link to answer or grade them, last sessions with their
+  address and signs of a shared account.
+- Tutoring view of each course (course menu): tutors and groups, learners nobody answers for,
+  open questions and submissions.
+- My activity (profile of each tutor, when the setting allows it): the same record as coordination
+  sees.
+- Same design as the record view of FUNDAE Flow and the Tutor Flow dashboard: theme colour band,
+  white cards, Manrope (bundled, OFL), works with dark themes and on mobile.
+
 ## 0.6.0 (2026112800)
 
 ### Added
