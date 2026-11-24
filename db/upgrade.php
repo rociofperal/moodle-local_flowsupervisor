@@ -69,5 +69,13 @@ function xmldb_local_flowsupervisor_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112700, 'local', 'flowsupervisor');
     }
 
+    if ($oldversion < 2026112800) {
+        // Phase 5: weekly snapshot of the quality index.
+        if (!$dbman->table_exists('local_flowsupervisor_index')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_flowsupervisor_index');
+        }
+        upgrade_plugin_savepoint(true, 2026112800, 'local', 'flowsupervisor');
+    }
+
     return true;
 }

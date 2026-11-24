@@ -185,6 +185,41 @@ if ($hassiteconfig) {
             ''
         ));
 
+        // Quality index.
+        $settings->add(new admin_setting_heading(
+            'local_flowsupervisor/header_index',
+            new lang_string('settings:index', 'local_flowsupervisor'),
+            new lang_string('settings:index_desc', 'local_flowsupervisor')
+        ));
+        foreach (\local_flowsupervisor\local\index::DIMENSIONS as $dimension) {
+            $settings->add(new admin_setting_configtext(
+                'local_flowsupervisor/weight_' . $dimension,
+                new lang_string('settings:weight_' . $dimension, 'local_flowsupervisor'),
+                new lang_string('settings:weight_desc', 'local_flowsupervisor'),
+                \local_flowsupervisor\local\index::DEFAULTS['weight_' . $dimension],
+                PARAM_INT,
+                4
+            ));
+        }
+        foreach (['green', 'amber'] as $umbral) {
+            $settings->add(new admin_setting_configtext(
+                'local_flowsupervisor/' . $umbral,
+                new lang_string('settings:' . $umbral, 'local_flowsupervisor'),
+                new lang_string('settings:' . $umbral . '_desc', 'local_flowsupervisor'),
+                \local_flowsupervisor\local\index::DEFAULTS[$umbral],
+                PARAM_INT,
+                4
+            ));
+        }
+        $settings->add(new admin_setting_configtext(
+            'local_flowsupervisor/dynamictarget',
+            new lang_string('settings:dynamictarget', 'local_flowsupervisor'),
+            new lang_string('settings:dynamictarget_desc', 'local_flowsupervisor'),
+            \local_flowsupervisor\local\index::DEFAULTS['dynamictarget'],
+            PARAM_INT,
+            4
+        ));
+
         // Transparency.
         $settings->add(new admin_setting_heading(
             'local_flowsupervisor/header_transparency',

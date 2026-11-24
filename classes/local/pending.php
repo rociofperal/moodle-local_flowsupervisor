@@ -265,9 +265,10 @@ final class pending {
      * @param int $desde
      * @param int $hasta
      * @param int $ahora
+     * @param int|null $courseid Only this course, or all.
      * @return \stdClass response and grading, each with closed, ontime, late, open, overdue, avgseconds
      */
-    public static function summary(int $tutorid, int $desde, int $hasta, int $ahora): \stdClass {
+    public static function summary(int $tutorid, int $desde, int $hasta, int $ahora, ?int $courseid = null): \stdClass {
         global $DB;
         $vacio = fn() => (object)['closed' => 0, 'ontime' => 0, 'late' => 0, 'open' => 0, 'overdue' => 0,
             'avgseconds' => 0, 'totalseconds' => 0];
@@ -276,7 +277,12 @@ final class pending {
                   FROM {local_flowsupervisor_pending}
                  WHERE timeopened >= :desde AND timeopened < :hasta
                    AND (closedby = :t1 OR (timeclosed = 0 AND tutorid IN (0, :t2)))";
-        $filas = $DB->get_records_sql($sql, ['desde' => $desde, 'hasta' => $hasta, 't1' => $tutorid, 't2' => $tutorid]);
+        $params = ['desde' => $desde, 'hasta' => $hasta, 't1' => $tutorid, 't2' => $tutorid];
+        if ($courseid) {
+            $sql .= ' AND courseid = :curso';
+            $params['curso'] = $courseid;
+        }
+        $filas = $DB->get_records_sql($sql, $params);
         foreach ($filas as $fila) {
             $g = self::is_response($fila->type) ? $r->response : $r->grading;
             if ((int)$fila->timeclosed > 0) {

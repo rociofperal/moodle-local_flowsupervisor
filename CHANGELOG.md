@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 (2026112800)
+
+### Added
+
+- Quality index of each tutor from 0 to 100, for all their courses and per course, with a traffic
+  light (green from 80, amber from 60, red below; both thresholds are settings).
+- Four dimensions with weights in the settings (presence 25, answers 35, grading 25, engagement 15).
+  A dimension with nothing to judge gives its weight to the others, and the breakdown always adds up
+  to the index.
+  - Presence: half for the connection time against the minimum of the period, half for the days.
+  - Answers and grading: items closed on time among those closed or overdue.
+  - Engagement: forum discussions the tutor starts and private messages they send on their own (not
+    replies) against a weekly target per course (setting, 1 by default).
+- Weekly snapshot (`local_flowsupervisor_index`) saved by the daily task for the last three finished
+  weeks, with the weights used; never changed once written.
+- `pending::summary()` can be limited to one course.
+
 ## 0.5.0 (2026112700)
 
 ### Added

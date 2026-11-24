@@ -17,7 +17,8 @@
 namespace local_flowsupervisor\task;
 
 /**
- * Every day: closes the finished weeks of every tutor against the weekly minimum.
+ * Every day: closes the finished weeks of every tutor against the weekly minimum and saves the
+ * weekly snapshot of the quality index.
  *
  * @package    local_flowsupervisor
  * @copyright  2026 FormaFlow (Rocío Fernández Peral)
@@ -41,5 +42,7 @@ class close_weeks extends \core\task\scheduled_task {
     public function execute(): void {
         $cerradas = \local_flowsupervisor\local\hours::close_finished_weeks(time());
         mtrace("  $cerradas weeks closed");
+        $filas = \local_flowsupervisor\local\index::snapshot_finished_weeks(time());
+        mtrace("  $filas index snapshots saved");
     }
 }

@@ -256,7 +256,7 @@ final class hours {
      * @param bool $plataforma
      * @return array{0:int,1:int}
      */
-    private static function span(int $userid, int $desde, int $hasta, bool $plataforma = true): array {
+    public static function span(int $userid, int $desde, int $hasta, bool $plataforma = true): array {
         global $DB;
         $sql = 'SELECT id, day, courseid, seconds, sessions
                   FROM {local_flowsupervisor_day}

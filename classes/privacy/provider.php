@@ -71,6 +71,12 @@ class provider implements \core_privacy\local\metadata\provider {
             'timeclosed' => 'privacy:metadata:pending:timeclosed',
             'seconds' => 'privacy:metadata:pending:seconds',
         ], 'privacy:metadata:pending');
+        $collection->add_database_table('local_flowsupervisor_index', [
+            'userid' => 'privacy:metadata:index:userid',
+            'courseid' => 'privacy:metadata:index:courseid',
+            'weekstart' => 'privacy:metadata:index:weekstart',
+            'score' => 'privacy:metadata:index:score',
+        ], 'privacy:metadata:index');
         $collection->add_external_location_link('licencias_formaflow', [
             'wwwroot' => 'privacy:metadata:licencias_formaflow:wwwroot',
             'siteidentifier' => 'privacy:metadata:licencias_formaflow:siteidentifier',

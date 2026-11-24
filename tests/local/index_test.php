@@ -135,6 +135,16 @@ final class index_test extends advanced_testcase {
     }
 
     /**
+     * Index of the tutor in the test week, judged at its end.
+     *
+     * @param int $curso 0 for all their courses.
+     * @return \stdClass
+     */
+    private function calcular(int $curso): \stdClass {
+        return index::compute((int)$this->tutor->id, $curso, $this->lunes, $this->finsemana, $this->finsemana);
+    }
+
+    /**
      * Sum of the contributions of a result.
      *
      * @param \stdClass $r
@@ -194,19 +204,17 @@ final class index_test extends advanced_testcase {
      * @return void
      */
     public function test_presence(): void {
-        $tutor = (int)$this->tutor->id;
-        $this->assertSame(0.0, index::compute($tutor, 0, $this->lunes, $this->finsemana, $this->finsemana)->presence);
+        $this->assertSame(0.0, $this->calcular(0)->presence);
 
         $this->conexion(17, 9000);
-        $r = index::compute($tutor, 0, $this->lunes, $this->finsemana, $this->finsemana);
+        $r = $this->calcular(0);
         $this->assertEqualsWithDelta(50 * 0.5 + 50 / 3, $r->presence, 0.01);
 
         $this->conexion(18, 9000);
         $this->conexion(19, 9000);
-        $r = index::compute($tutor, 0, $this->lunes, $this->finsemana, $this->finsemana);
+        $r = $this->calcular(0);
         $this->assertEqualsWithDelta(100, $r->presence, 0.01);
-        $this->assertEqualsWithDelta(100, index::compute($tutor, (int)$this->curso->id, $this->lunes, $this->finsemana,
-            $this->finsemana)->presence, 0.01);
+        $this->assertEqualsWithDelta(100, $this->calcular((int)$this->curso->id)->presence, 0.01);
     }
 
     /**
@@ -244,7 +252,7 @@ final class index_test extends advanced_testcase {
         global $DB;
         $tutor = (int)$this->tutor->id;
         $curso = (int)$this->curso->id;
-        $this->assertSame(0.0, index::compute($tutor, $curso, $this->lunes, $this->finsemana, $this->finsemana)->dynamic);
+        $this->assertSame(0.0, $this->calcular($curso)->dynamic);
 
         $gen = $this->getDataGenerator();
         $foro = $gen->create_module('forum', ['course' => $curso]);
@@ -252,12 +260,10 @@ final class index_test extends advanced_testcase {
             ['course' => $curso, 'forum' => $foro->id, 'userid' => $tutor]
         );
         $DB->set_field('forum_posts', 'created', $this->t(2026, 11, 17, 10), ['discussion' => $discusion->id]);
-        $this->assertEqualsWithDelta(100, index::compute($tutor, $curso, $this->lunes, $this->finsemana,
-            $this->finsemana)->dynamic, 0.01);
+        $this->assertEqualsWithDelta(100, $this->calcular($curso)->dynamic, 0.01);
 
         set_config('dynamictarget', 2, 'local_flowsupervisor');
-        $this->assertEqualsWithDelta(50, index::compute($tutor, $curso, $this->lunes, $this->finsemana,
-            $this->finsemana)->dynamic, 0.01);
+        $this->assertEqualsWithDelta(50, $this->calcular($curso)->dynamic, 0.01);
 
         $conv = \core_message\api::create_conversation(
             \core_message\api::MESSAGE_CONVERSATION_TYPE_INDIVIDUAL,
@@ -271,12 +277,10 @@ final class index_test extends advanced_testcase {
         };
         $mensaje((int)$this->alumno->id, $this->t(2026, 11, 18, 9));
         $mensaje($tutor, $this->t(2026, 11, 18, 10));
-        $this->assertEqualsWithDelta(50, index::compute($tutor, $curso, $this->lunes, $this->finsemana,
-            $this->finsemana)->dynamic, 0.01);
+        $this->assertEqualsWithDelta(50, $this->calcular($curso)->dynamic, 0.01);
 
         $mensaje($tutor, $this->t(2026, 11, 20, 10));
-        $this->assertEqualsWithDelta(100, index::compute($tutor, $curso, $this->lunes, $this->finsemana,
-            $this->finsemana)->dynamic, 0.01);
+        $this->assertEqualsWithDelta(100, $this->calcular($curso)->dynamic, 0.01);
     }
 
     /**
