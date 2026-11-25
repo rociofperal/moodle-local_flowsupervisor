@@ -23,6 +23,7 @@
  */
 
 require(__DIR__ . '/../../config.php');
+require_once($CFG->libdir . '/filelib.php');
 
 use local_flowsupervisor\local\dossier;
 use local_flowsupervisor\local\licencia;

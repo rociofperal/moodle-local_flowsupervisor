@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2 (2026113004)
+
+### Fixed
+
+- The tutor report and the course dossier PDFs failed with "Call to undefined function send_file()" when
+  nothing else had loaded Moodle's filelib (the tutor report always did). Both pages load it now.
+
 ## 0.10.1 (2026113003)
 
 ### Added
