@@ -165,6 +165,10 @@ final class report_test extends advanced_testcase {
         $this->assertSame('7 h 20', helper::hm(7 * HOURSECS + 20 * MINSECS));
         $this->assertSame('96 h', helper::hm(96 * HOURSECS));
         $this->assertSame('0 h 40', helper::hm(40 * MINSECS));
+        $this->assertSame('1 day', helper::count_str('record:days', 1));
+        $this->assertSame('3 days', helper::count_str('record:days', 3));
+        $this->assertSame('1 day without a grade', helper::count_str('item:days', 1));
+        $this->assertSame('1 learner', helper::count_str('record:learners', 1));
         $r = index::compose(['presence' => 40, 'response' => 20, 'grading' => null, 'dynamic' => 100], index::weights());
         $puntos = array_sum(array_map(fn($f) => $f['points'] === '–' ? 0 : unformat_float($f['points']), helper::breakdown($r)));
         $this->assertEqualsWithDelta($r->index, $puntos, 0.2);
