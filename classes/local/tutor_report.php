@@ -245,7 +245,7 @@ class tutor_report {
                 [helper::str('report:col_gap'), 25, 'right'],
             ], array_map(fn($g) => [
                 s($g['course']),
-                pdf_document::pill(helper::str('record:days', $g['days']), 'red'),
+                pdf_document::pill(helper::count_str('record:days', $g['days']), 'red'),
             ], $data['gaps']));
         }
 

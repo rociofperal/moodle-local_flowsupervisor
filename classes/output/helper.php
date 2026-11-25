@@ -41,6 +41,17 @@ class helper {
     }
 
     /**
+     * A string with a count, in the singular when the count is 1 (the key with "_one" appended).
+     *
+     * @param string $clave
+     * @param int $n
+     * @return string
+     */
+    public static function count_str(string $clave, int $n): string {
+        return self::str($n === 1 ? $clave . '_one' : $clave, $n);
+    }
+
+    /**
      * Seconds as hours and minutes: "7 h 20", "96 h", "0 h 40".
      *
      * @param int $segundos
@@ -218,7 +229,7 @@ class helper {
         if (pending::is_response($item->type)) {
             $espera = self::str('item:businesshours', (int)floor($item->elapsed / HOURSECS));
         } else {
-            $espera = self::str('item:days', (int)floor($item->elapsed / DAYSECS));
+            $espera = self::count_str('item:days', (int)floor($item->elapsed / DAYSECS));
         }
         $curso = '';
         if ($withcourse) {

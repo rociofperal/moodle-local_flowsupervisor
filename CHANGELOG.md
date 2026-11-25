@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.3 (2026113005)
+
+### Fixed
+
+- Singular forms when the count is 1: "1 día", "1 día sin corregir", "1 alumno" (it said "1 días").
+
 ## 0.10.2 (2026113004)
 
 ### Fixed

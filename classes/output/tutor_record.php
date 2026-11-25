@@ -163,6 +163,7 @@ class tutor_record implements \renderable, \templatable {
                 'name' => format_string($c->fullname),
                 'groups' => (int)$c->groupmode === SEPARATEGROUPS && $grupos ? implode(', ', $grupos) : '',
                 'learners' => $suyos,
+                'learnerstext' => helper::count_str('record:learners', $suyos),
                 'index' => helper::index_cell($r),
                 'width' => $r->index === null ? 0 : (int)round($r->index),
                 'url' => $this->own ? '' : (new \moodle_url('/local/flowsupervisor/course.php', ['id' => $id]))->out(false),
@@ -190,7 +191,7 @@ class tutor_record implements \renderable, \templatable {
                 'label' => helper::str('record:kpi_weeks'),
                 'light' => !$semanas ? 'neutral' : ($cumplidas === count($semanas) ? 'green' : ($cumplidas * 2 >= count($semanas)
                     ? 'amber' : 'red'))],
-            ['value' => helper::str('record:days', $huecomax), 'label' => $huecocurso ? helper::str('record:kpi_gap', $huecocurso)
+            ['value' => helper::count_str('record:days', $huecomax), 'label' => $huecocurso ? helper::str('record:kpi_gap', $huecocurso)
                 : helper::str('record:kpi_gapnone'), 'light' => $huecomax >= $maxgap ? 'red' : ($huecomax >= 3 ? 'amber' : 'green')],
             ['value' => $resumen->response->closed ? helper::hm($resumen->response->avgseconds) : '–',
                 'label' => helper::str('record:kpi_response'), 'light' => 'neutral'],
