@@ -144,7 +144,8 @@ class panel implements \renderable, \templatable {
             ['value' => count($sintutor), 'label' => helper::str('panel:kpi_notutor'), 'light' => $sintutor ? 'amber' : 'green'],
         ];
 
-        $opcionescat = [['value' => 0, 'name' => helper::str('panel:allcategories'), 'selected' => !$this->categoryid]];
+        $todas = $this->allowed === null ? 'panel:allcategories' : 'panel:allmycategories';
+        $opcionescat = [['value' => 0, 'name' => helper::str($todas), 'selected' => !$this->categoryid]];
         foreach (\core_course_category::make_categories_list() as $id => $nombre) {
             if ($this->allowed === null || in_array((int)$id, $this->allowed, true)) {
                 $opcionescat[] = ['value' => $id, 'name' => $nombre, 'selected' => (int)$id === $this->categoryid];

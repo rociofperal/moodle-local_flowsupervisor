@@ -135,7 +135,7 @@ class tutor_record implements \renderable, \templatable {
      * @return array
      */
     public function export_for_template(\renderer_base $output): array {
-        global $DB;
+        global $DB, $USER;
         $u = $DB->get_record('user', ['id' => $this->userid], '*', MUST_EXIST);
         $cursos = tutor_map::tutor_courses($this->userid, $this->now);
         $actual = hours::week_progress($this->userid, $this->now);
@@ -166,7 +166,8 @@ class tutor_record implements \renderable, \templatable {
                 'learnerstext' => helper::count_str('record:learners', $suyos),
                 'index' => helper::index_cell($r),
                 'width' => $r->index === null ? 0 : (int)round($r->index),
-                'url' => $this->own ? '' : (new \moodle_url('/local/flowsupervisor/course.php', ['id' => $id]))->out(false),
+                'url' => (!$this->own && \local_flowsupervisor\local\navigation::can_view_course((int)$USER->id, $c))
+                    ? (new \moodle_url('/local/flowsupervisor/course.php', ['id' => $id]))->out(false) : '',
             ];
         }
 

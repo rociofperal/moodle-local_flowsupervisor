@@ -48,6 +48,7 @@ $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/tutor.php', ['id' => $id, 'week' => $semana]));
 $PAGE->set_pagelayout('report');
 licencia::exigir();
+$PAGE->set_primary_active_tab(\local_flowsupervisor\local\navigation::NODEKEY);
 $PAGE->set_title(get_string('record:title', 'local_flowsupervisor') . ': ' . fullname($tutor));
 $PAGE->set_heading(get_string('panel:title', 'local_flowsupervisor'));
 $PAGE->navbar->add(get_string('panel:title', 'local_flowsupervisor'), new moodle_url('/local/flowsupervisor/index.php'));

@@ -29,8 +29,17 @@ use local_flowsupervisor\local\licencia;
 $id = required_param('id', PARAM_INT);
 $curso = get_course($id);
 
-require_login($curso);
-require_capability('local/flowsupervisor:viewcourse', context_course::instance($id));
+// Who supervises the category reaches the course from the record of a tutor without being enrolled.
+$contexto = context_course::instance($id);
+if (can_access_course($curso)) {
+    require_login($curso);
+} else {
+    require_login();
+    $PAGE->set_course($curso);
+}
+if (!\local_flowsupervisor\local\navigation::can_view_course((int)$USER->id, $curso)) {
+    throw new required_capability_exception($contexto, 'local/flowsupervisor:viewcourse', 'nopermissions', '');
+}
 
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/course.php', ['id' => $id]));
 $PAGE->set_pagelayout('report');

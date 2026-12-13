@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.4 (2026113006)
+
+### Added
+
+- Entry "Tutor supervision" in the primary navigation (next to the dashboard), through the hook
+  core\hook\navigation\primary_extend, for whoever has local/flowsupervisor:viewall in the system
+  or viewcategory in some category, and for nobody else. Without a valid licence only site
+  administrators see it, so they can reach the licence page. A setting hides it.
+- The panel of a coordinator opens on their own categories ("All my categories").
+- The tutoring view of a course opens for the coordination of its category even without being
+  enrolled in the course, so the record of a tutor links to each of their courses; a course the
+  viewer may not open is shown without a link.
+- The panel and the record of a tutor mark "Tutor supervision" as the active tab of the top bar.
+- install_guard::schema_ready(): lighter check used by the navigation entry, so it also shows on the
+  admin pages.
+
 ## 0.10.3 (2026113005)
 
 ### Fixed

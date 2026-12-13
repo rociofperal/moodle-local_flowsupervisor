@@ -54,6 +54,7 @@ if ($permitidas === null) {
     $PAGE->set_pagelayout('report');
 }
 licencia::exigir();
+$PAGE->set_primary_active_tab(\local_flowsupervisor\local\navigation::NODEKEY);
 $titulo = get_string('panel:title', 'local_flowsupervisor');
 $PAGE->set_title($titulo);
 $PAGE->set_heading($titulo);

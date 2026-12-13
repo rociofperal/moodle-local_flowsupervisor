@@ -77,6 +77,24 @@ final class install_guard {
     }
 
     /**
+     * Whether the database is ready for the plugin: no initial install, no upgrade running and no
+     * upgrade pending. Lighter than page_is_safe(), for what must also work on the admin pages (the
+     * entry in the primary navigation).
+     *
+     * @return bool
+     */
+    public static function schema_ready(): bool {
+        global $CFG;
+        try {
+            return !self::valor('initialinstall', static function () {
+                return during_initial_install();
+            }) && empty($CFG->upgraderunning) && !self::necesita_actualizar();
+        } catch (\dml_exception $e) {
+            return false;
+        }
+    }
+
+    /**
      * Forgets the per-request memo. Only the tests need it.
      *
      * @return void
