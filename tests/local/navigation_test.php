@@ -178,6 +178,43 @@ final class navigation_test extends advanced_testcase {
     }
 
     /**
+     * The entry goes after "Site administration", not before it.
+     *
+     * @return void
+     */
+    public function test_primary_navigation_order(): void {
+        global $PAGE;
+        $this->setAdminUser();
+        $PAGE->set_url('/my/');
+        $primaria = new \core\navigation\views\primary($PAGE);
+        $primaria->initialise();
+        $claves = $primaria->get_children_key_list();
+        $this->assertContains('siteadminnode', $claves);
+        $this->assertContains(navigation::NODEKEY, $claves);
+        $this->assertGreaterThan(
+            array_search('siteadminnode', $claves),
+            array_search(navigation::NODEKEY, $claves),
+            implode(', ', $claves)
+        );
+    }
+
+    /**
+     * What tutors and coordinators see never says "Supervisor Flow": the menu entry, the course view,
+     * the messages, the PDF footers and the report source. Only the plugin name keeps it, for the
+     * list of plugins.
+     *
+     * @return void
+     */
+    public function test_visible_strings_without_product_name(): void {
+        $claves = ['nav:title', 'course:title', 'coursehours_help', 'alert:tutor_subject', 'alert:coordination_subject',
+            'alert:summary_subject', 'dossier:footer', 'report:footer', 'rb:source', 'wizard:q2_help'];
+        foreach ($claves as $clave) {
+            $this->assertStringNotContainsString('Flow', get_string($clave, 'local_flowsupervisor'), $clave);
+        }
+        $this->assertSame('Supervisor Flow', get_string('pluginname', 'local_flowsupervisor'));
+    }
+
+    /**
      * The tutoring view of a course opens for the manager, for the coordinator of its category and for
      * whoever has the course capability; not for the coordinator of another category nor the tutor.
      *
