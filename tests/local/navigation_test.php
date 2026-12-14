@@ -215,6 +215,29 @@ final class navigation_test extends advanced_testcase {
     }
 
     /**
+     * The section of the course settings with the course hours is called "Tutor supervision", and a
+     * site that already has it as "Supervisor Flow" gets it renamed.
+     *
+     * @return void
+     */
+    public function test_course_settings_section_name(): void {
+        global $DB;
+        $campo = $DB->get_record('customfield_field', ['shortname' => course_hours::FIELD], '*', MUST_EXIST);
+        $nombre = $DB->get_field('customfield_category', 'name', ['id' => $campo->categoryid]);
+        $this->assertSame(get_string('nav:title', 'local_flowsupervisor'), $nombre);
+
+        $DB->set_field('customfield_category', 'name', 'Supervisor Flow', ['id' => $campo->categoryid]);
+        course_hours::rename_category();
+        $nombre = $DB->get_field('customfield_category', 'name', ['id' => $campo->categoryid]);
+        $this->assertSame(get_string('nav:title', 'local_flowsupervisor'), $nombre);
+
+        // A name the centre chose itself is kept.
+        $DB->set_field('customfield_category', 'name', 'Horas FUNDAE', ['id' => $campo->categoryid]);
+        course_hours::rename_category();
+        $this->assertSame('Horas FUNDAE', $DB->get_field('customfield_category', 'name', ['id' => $campo->categoryid]));
+    }
+
+    /**
      * The tutoring view of a course opens for the manager, for the coordinator of its category and for
      * whoever has the course capability; not for the coordinator of another category nor the tutor.
      *
