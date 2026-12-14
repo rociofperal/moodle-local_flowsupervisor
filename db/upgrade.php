@@ -85,5 +85,11 @@ function xmldb_local_flowsupervisor_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026113000, 'local', 'flowsupervisor');
     }
 
+    if ($oldversion < 2026121400) {
+        // 0.10.5: the course settings section is called "Tutor supervision", not "Supervisor Flow".
+        \local_flowsupervisor\local\course_hours::rename_category();
+        upgrade_plugin_savepoint(true, 2026121400, 'local', 'flowsupervisor');
+    }
+
     return true;
 }

@@ -29,7 +29,7 @@ use local_flowsupervisor\local\tutor_map;
  */
 final class hook_callbacks {
     /**
-     * Adds "Tutor supervision" to the primary navigation, next to the dashboard, for whoever may see
+     * Adds "Tutor supervision" at the end of the primary navigation, after "Site administration", for whoever may see
      * the tutors of the site or of some category (see local\navigation::show_entry()).
      *
      * @param \core\hook\navigation\primary_extend $hook
@@ -55,14 +55,8 @@ final class hook_callbacks {
             navigation::NODEKEY,
             new \pix_icon('i/report', '')
         );
-        $despues = null;
-        foreach (['mycourses', 'siteadminnode'] as $clave) {
-            if ($primaria->find($clave, null)) {
-                $despues = $clave;
-                break;
-            }
-        }
-        $primaria->add_node($nodo, $despues);
+        // At the end, so it comes after "Site administration".
+        $primaria->add_node($nodo);
     }
 
     /**

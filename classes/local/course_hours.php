@@ -40,7 +40,7 @@ final class course_hours {
             return;
         }
         $handler = \core_course\customfield\course_handler::create();
-        $nombre = get_string('pluginname', 'local_flowsupervisor');
+        $nombre = get_string('nav:title', 'local_flowsupervisor');
         $categoria = null;
         foreach ($handler->get_categories_with_fields() as $c) {
             if ($c->get('name') === $nombre) {
@@ -69,6 +69,29 @@ final class course_hours {
                 'defaultvalue' => '',
             ],
         ]);
+    }
+
+    /**
+     * Renames the category of the field from the product name to the name users see ("Tutor
+     * supervision"), on sites installed before 0.10.5. A name the centre chose itself is kept.
+     *
+     * @return void
+     */
+    public static function rename_category(): void {
+        global $DB;
+        $categoriaid = $DB->get_field('customfield_field', 'categoryid', ['shortname' => self::FIELD]);
+        if (!$categoriaid) {
+            return;
+        }
+        $categoria = $DB->get_record('customfield_category', ['id' => $categoriaid]);
+        if (!$categoria || !in_array($categoria->name, ['Supervisor Flow', 'Tutor supervision'], true)) {
+            return;
+        }
+        $nombre = get_string('nav:title', 'local_flowsupervisor');
+        if ($categoria->name !== $nombre) {
+            $DB->set_field('customfield_category', 'name', $nombre, ['id' => $categoriaid]);
+            \cache_helper::purge_by_event('changesincoursecat');
+        }
     }
 
     /**

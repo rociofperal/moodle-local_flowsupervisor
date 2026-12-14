@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.5 (2026121400)
+
+### Changed
+
+- The entry "Tutor supervision" goes at the end of the primary navigation, after "Site
+  administration", instead of before it.
+- Nothing tutors, coordinators or course editors see says "Supervisor Flow" any more: the course
+  tutoring view, the section of the course settings with the course hours, the subject of the
+  messages, the footers of the PDF report and dossier, the report builder source and the help of the
+  wizard now say "Tutor supervision" ("Supervisión de tutores"). The plugin name stays "Supervisor
+  Flow", for the list of plugins and the settings.
+- Upgrade step: the custom field category of the course hours is renamed from "Supervisor Flow" to
+  "Tutor supervision" on sites that already have it; a name the centre chose itself is kept.
+
 ## 0.10.4 (2026113006)
 
 ### Added
