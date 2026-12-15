@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.6 (2026121500)
+
+### Changed
+
+- The header band of the panel of tutors says "Tutor supervision" ("Supervisión de tutores")
+  instead of the product name, like the rest of what tutors and coordinators see.
+
 ## 0.10.5 (2026121400)
 
 ### Changed
