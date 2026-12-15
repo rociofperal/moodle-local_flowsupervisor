@@ -192,6 +192,9 @@ final class report_test extends advanced_testcase {
             (new panel($this->ahora, $semana, null))->export_for_template($output)
         );
         $this->assertStringContainsString('Isabel Sanz', $html);
+        // What tutors and coordinators see says "Tutor supervision", never the product name.
+        $this->assertStringContainsString(get_string('nav:title', 'local_flowsupervisor'), $html);
+        $this->assertStringNotContainsString('Supervisor Flow', $html);
 
         $html = $output->render_from_template(
             'local_flowsupervisor/tutor',
