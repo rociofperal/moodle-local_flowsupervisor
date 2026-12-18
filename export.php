@@ -27,7 +27,7 @@ require(__DIR__ . '/../../config.php');
 
 use local_flowsupervisor\local\export;
 use local_flowsupervisor\local\hours;
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 use local_flowsupervisor\local\report;
 
 $format = optional_param('format', 'csv', PARAM_ALPHA);
@@ -48,7 +48,7 @@ if ($tutorid) {
     // The history of one tutor: whoever may see their record, or the tutor themself.
     $tutor = $DB->get_record('user', ['id' => $tutorid, 'deleted' => 0], '*', MUST_EXIST);
     report::require_view_tutor((int)$USER->id, $tutorid, $ahora);
-    licencia::exigir();
+    license::require_unlocked();
     $nombre = clean_filename(get_string('export:filetutor', 'local_flowsupervisor', $tutor->username));
     \core\dataformat::download_data($nombre, $format, export::tutor_columns(), export::tutor_rows($tutorid, $ahora));
     exit;
@@ -62,7 +62,7 @@ if ($permitidas === []) {
 if ($categoryid && $permitidas !== null && !in_array($categoryid, $permitidas, true)) {
     $categoryid = 0;
 }
-licencia::exigir();
+license::require_unlocked();
 $semana = $week ? hours::week_start($week) : report::last_week($ahora);
 $semana = min($semana, report::last_week($ahora));
 $categorias = $categoryid ? [$categoryid] : $permitidas;

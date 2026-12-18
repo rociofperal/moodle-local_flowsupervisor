@@ -90,17 +90,17 @@ final class navigation_test extends advanced_testcase {
         role_assign($rol, $this->coord->id, \context_coursecat::instance($this->cat->id)->id);
         $gen->enrol_user($this->tutor->id, $this->curso->id, 'editingteacher');
 
-        licencia::$clavepublicapruebas = openssl_pkey_get_details(self::$privada)['key'];
+        license::$testpublickey = openssl_pkey_get_details(self::$privada)['key'];
         $texto = json_encode([
-            'v' => 1, 'accion' => 'activar', 'componente' => licencia::COMPONENTE, 'clave' => 'CLAVE-PRUEBA',
-            'nonce' => 'n', 'sitio' => licencia::normalizar($CFG->wwwroot), 'siteidentifier' => $CFG->siteidentifier,
+            'v' => 1, 'accion' => 'activar', 'componente' => license::COMPONENT, 'clave' => 'CLAVE-PRUEBA',
+            'nonce' => 'n', 'sitio' => license::normalise($CFG->wwwroot), 'siteidentifier' => $CFG->siteidentifier,
             'emitido' => time(), 'valido_hasta' => time() + 37 * DAYSECS, 'estado' => 'valida', 'bloquear' => false,
-            'mensaje' => '', 'plugin' => licencia::PRODUCTO,
+            'mensaje' => '', 'plugin' => license::PRODUCT,
         ]);
         openssl_sign($texto, $firma, self::$privada, OPENSSL_ALGO_SHA256);
-        set_config('licencia_datos', $texto, licencia::COMPONENTE);
-        set_config('licencia_firma', base64_encode($firma), licencia::COMPONENTE);
-        licencia::olvidar();
+        set_config('license_data', $texto, license::COMPONENT);
+        set_config('license_signature', base64_encode($firma), license::COMPONENT);
+        license::forget();
     }
 
     /**
@@ -109,8 +109,8 @@ final class navigation_test extends advanced_testcase {
      * @return void
      */
     protected function tearDown(): void {
-        licencia::$clavepublicapruebas = null;
-        licencia::olvidar();
+        license::$testpublickey = null;
+        license::forget();
         parent::tearDown();
     }
 
@@ -147,8 +147,8 @@ final class navigation_test extends advanced_testcase {
      * @return void
      */
     public function test_licence(): void {
-        unset_config('licencia_firma', licencia::COMPONENTE);
-        licencia::olvidar();
+        unset_config('license_signature', license::COMPONENT);
+        license::forget();
         $this->assertFalse(navigation::show_entry((int)$this->gestor->id));
         $this->assertFalse(navigation::show_entry((int)$this->coord->id));
         $this->assertTrue(navigation::show_entry((int)get_admin()->id));

@@ -48,9 +48,9 @@ if ($hassiteconfig) {
     ));
 
     $ADMIN->add('localplugins', new admin_externalpage(
-        'local_flowsupervisor_licencia',
-        new lang_string('licencia:titulo', 'local_flowsupervisor'),
-        new moodle_url('/local/flowsupervisor/licencia.php'),
+        'local_flowsupervisor_license',
+        new lang_string('license:title', 'local_flowsupervisor'),
+        new moodle_url('/local/flowsupervisor/license.php'),
         'moodle/site:config'
     ));
 
@@ -58,9 +58,13 @@ if ($hassiteconfig) {
 
     if ($ADMIN->fulltree) {
         $settings->add(new admin_setting_heading(
-            'local_flowsupervisor/header_licencia',
-            new lang_string('licencia:titulo', 'local_flowsupervisor'),
-            new lang_string('licencia:ajustes', 'local_flowsupervisor', (new moodle_url('/local/flowsupervisor/licencia.php'))->out())
+            'local_flowsupervisor/header_license',
+            new lang_string('license:title', 'local_flowsupervisor'),
+            new lang_string(
+                'license:settings',
+                'local_flowsupervisor',
+                (new moodle_url('/local/flowsupervisor/license.php'))->out()
+            )
         ));
 
         // Who is a tutor.
@@ -294,6 +298,15 @@ if ($hassiteconfig) {
             new lang_string('settings:primarynav_desc', 'local_flowsupervisor'),
             1
         ));
+        $settings->add(new admin_setting_description(
+            'local_flowsupervisor/workersinfo',
+            new lang_string('workers:title', 'local_flowsupervisor'),
+            new lang_string(
+                'settings:workersinfo_desc',
+                'local_flowsupervisor',
+                (new moodle_url('/local/flowsupervisor/workers.php'))->out()
+            )
+        ));
         $anios = [0 => new lang_string('never')];
         for ($i = 1; $i <= 10; $i++) {
             $anios[$i] = $i;
@@ -304,6 +317,38 @@ if ($hassiteconfig) {
             new lang_string('settings:retentionyears_desc', 'local_flowsupervisor'),
             4,
             $anios
+        ));
+
+        // AI reply drafts.
+        $settings->add(new admin_setting_heading(
+            'local_flowsupervisor/header_ai',
+            new lang_string('settings:ai', 'local_flowsupervisor'),
+            new lang_string('settings:ai_desc', 'local_flowsupervisor')
+        ));
+        $settings->add(new admin_setting_configselect(
+            'local_flowsupervisor/aidrafts',
+            new lang_string('settings:aidrafts', 'local_flowsupervisor'),
+            new lang_string('settings:aidrafts_desc', 'local_flowsupervisor'),
+            \local_flowsupervisor\local\ai_drafts::OFF,
+            [
+                \local_flowsupervisor\local\ai_drafts::OFF => new lang_string('settings:aidrafts_off', 'local_flowsupervisor'),
+                \local_flowsupervisor\local\ai_drafts::CHOSEN =>
+                    new lang_string('settings:aidrafts_chosen', 'local_flowsupervisor'),
+                \local_flowsupervisor\local\ai_drafts::ALL => new lang_string('settings:aidrafts_all', 'local_flowsupervisor'),
+            ]
+        ));
+        $settings->add(new admin_setting_configtext(
+            'local_flowsupervisor/inactivedays',
+            new lang_string('settings:inactivedays', 'local_flowsupervisor'),
+            new lang_string('settings:inactivedays_desc', 'local_flowsupervisor'),
+            7,
+            PARAM_INT
+        ));
+        $settings->add(new admin_setting_configcheckbox(
+            'local_flowsupervisor/aidisclose',
+            new lang_string('settings:aidisclose', 'local_flowsupervisor'),
+            new lang_string('settings:aidisclose_desc', 'local_flowsupervisor'),
+            0
         ));
     }
 

@@ -66,6 +66,13 @@ $capabilities = [
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => ['manager' => CAP_ALLOW],
     ],
+    // AI reply drafts: the tutor asks for a draft, edits it and sends it from their own account.
+    'local/flowsupervisor:aidraft' => [
+        'riskbitmask' => RISK_SPAM,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_COURSE,
+        'archetypes' => ['editingteacher' => CAP_ALLOW, 'teacher' => CAP_ALLOW],
+    ],
     // Weekly minimum exceptions, holidays and the other settings outside the admin tree.
     'local/flowsupervisor:configure' => [
         'riskbitmask' => RISK_CONFIG,

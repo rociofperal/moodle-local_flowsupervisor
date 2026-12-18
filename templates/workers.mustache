@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_flowsupervisor/workers
+
+    Information for the workers' representatives: what is measured, with which rules and what for.
+
+    @copyright 2026 FormaFlow (Rocío Fernández Peral)
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "intro": "Article 64.4.d…", "purpose": "What for…",
+        "measures": [{"title": "Connection time", "text": "Counted while…"}],
+        "parts": [{"name": "Answers", "help": "Forum posts…", "weight": 35, "percent": 35}],
+        "thresholds": "Green from 80…", "limits": [{"text": "No content"}], "who": [{"text": "Managers"}],
+        "disconnection": "Only on working days…", "retention": "4 years", "aidrafts": "", "source": "Generated…"
+    }
+}}
+<div class="sfv sfv-workers">
+    <div class="sfv-body">
+        <p class="sfv-lead">{{intro}}</p>
+        <p>{{purpose}}</p>
+
+        <h3>{{#str}}workers:measures, local_flowsupervisor{{/str}}</h3>
+        <dl class="sfv-workers-list">
+            {{#measures}}
+            <dt>{{title}}</dt>
+            <dd>{{text}}</dd>
+            {{/measures}}
+        </dl>
+
+        <h3>{{#str}}workers:index, local_flowsupervisor{{/str}}</h3>
+        <table class="sfv-list">
+            <thead>
+                <tr>
+                    <th>{{#str}}workers:part, local_flowsupervisor{{/str}}</th>
+                    <th>{{#str}}workers:what, local_flowsupervisor{{/str}}</th>
+                    <th class="sfv-num">{{#str}}workers:weight, local_flowsupervisor{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#parts}}
+                <tr><td>{{name}}</td><td>{{help}}</td><td class="sfv-num">{{weight}} ({{percent}} %)</td></tr>
+                {{/parts}}
+            </tbody>
+        </table>
+        <p>{{thresholds}}</p>
+
+        <h3>{{#str}}workers:limitstitle, local_flowsupervisor{{/str}}</h3>
+        <ul>
+            {{#limits}}<li>{{text}}</li>{{/limits}}
+            {{#aidrafts}}<li>{{aidrafts}}</li>{{/aidrafts}}
+        </ul>
+
+        <h3>{{#str}}workers:whotitle, local_flowsupervisor{{/str}}</h3>
+        <ul>
+            {{#who}}<li>{{text}}</li>{{/who}}
+        </ul>
+
+        <h3>{{#str}}workers:disconnectiontitle, local_flowsupervisor{{/str}}</h3>
+        <p>{{disconnection}}</p>
+        <p>{{retention}}</p>
+
+        <p class="sfv-note"><small>{{source}}</small></p>
+    </div>
+</div>

@@ -26,7 +26,7 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
 use local_flowsupervisor\local\hours;
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 use local_flowsupervisor\local\report;
 
 $categoryid = optional_param('category', 0, PARAM_INT);
@@ -53,7 +53,7 @@ if ($permitidas === null) {
     $PAGE->set_url($url);
     $PAGE->set_pagelayout('report');
 }
-licencia::exigir();
+license::require_unlocked();
 $PAGE->set_primary_active_tab(\local_flowsupervisor\local\navigation::NODEKEY);
 $titulo = get_string('panel:title', 'local_flowsupervisor');
 $PAGE->set_title($titulo);

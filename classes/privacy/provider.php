@@ -119,13 +119,22 @@ class provider implements
             'timesent' => 'privacy:metadata:alert:timesent',
         ], 'privacy:metadata:alert');
         $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
-        $collection->add_external_location_link('licencias_formaflow', [
-            'wwwroot' => 'privacy:metadata:licencias_formaflow:wwwroot',
-            'siteidentifier' => 'privacy:metadata:licencias_formaflow:siteidentifier',
-            'clave' => 'privacy:metadata:licencias_formaflow:clave',
-            'moodle_release' => 'privacy:metadata:licencias_formaflow:moodle_release',
-            'plugin_version' => 'privacy:metadata:licencias_formaflow:plugin_version',
-        ], 'privacy:metadata:licencias_formaflow');
+        $collection->add_database_table('local_flowsupervisor_aidraft', [
+            'userid' => 'privacy:metadata:aidraft:userid',
+            'courseid' => 'privacy:metadata:aidraft:courseid',
+            'learnerid' => 'privacy:metadata:aidraft:learnerid',
+            'timecreated' => 'privacy:metadata:aidraft:timecreated',
+            'timesent' => 'privacy:metadata:aidraft:timesent',
+            'edited' => 'privacy:metadata:aidraft:edited',
+        ], 'privacy:metadata:aidraft');
+        $collection->add_subsystem_link('core_ai', [], 'privacy:metadata:core_ai');
+        $collection->add_external_location_link('formaflow_license_server', [
+            'wwwroot' => 'privacy:metadata:licenseserver:wwwroot',
+            'siteidentifier' => 'privacy:metadata:licenseserver:siteidentifier',
+            'clave' => 'privacy:metadata:licenseserver:key',
+            'moodle_release' => 'privacy:metadata:licenseserver:moodle_release',
+            'plugin_version' => 'privacy:metadata:licenseserver:plugin_version',
+        ], 'privacy:metadata:licenseserver');
         return $collection;
     }
 
@@ -168,6 +177,12 @@ class provider implements
                 return true;
             }
         }
+        if (
+            $DB->record_exists_sql("SELECT 1 FROM {local_flowsupervisor_aidraft} t
+                                     WHERE (t.userid = ? OR t.learnerid = ?) AND " . self::NOCOURSE, [$userid, $userid])
+        ) {
+            return true;
+        }
         [$quien, $params] = self::pending_people([$userid]);
         return $DB->record_exists_sql("SELECT 1 FROM {local_flowsupervisor_pending} t WHERE $quien AND " . self::NOCOURSE, $params);
     }
@@ -195,6 +210,11 @@ class provider implements
                                 FROM {context} ctx
                                 JOIN {local_flowsupervisor_pending} t ON t.courseid = ctx.instanceid AND ctx.contextlevel = :nivel
                                WHERE $quien", ['nivel' => CONTEXT_COURSE] + $pq);
+        $lista->add_from_sql("SELECT ctx.id
+                                FROM {context} ctx
+                                JOIN {local_flowsupervisor_aidraft} t ON t.courseid = ctx.instanceid AND ctx.contextlevel = :nivel
+                               WHERE t.userid = :u1 OR t.learnerid = :u2", ['nivel' => CONTEXT_COURSE, 'u1' => $userid,
+            'u2' => $userid]);
         return $lista;
     }
 
@@ -228,6 +248,9 @@ class provider implements
         foreach (['learnerid', 'tutorid', 'closedby'] as $campo) {
             $userlist->add_from_sql($campo, "SELECT t.$campo FROM {local_flowsupervisor_pending} t
                                               WHERE $donde AND t.$campo > 0", $params);
+        }
+        foreach (['userid', 'learnerid'] as $campo) {
+            $userlist->add_from_sql($campo, "SELECT t.$campo FROM {local_flowsupervisor_aidraft} t WHERE $donde", $params);
         }
     }
 
@@ -314,7 +337,21 @@ class provider implements
                 'late' => transform::yesno($p->late),
             ], $items));
 
-            foreach (['days' => $dias, 'index' => $indice, 'pending' => $pendientes] as $clave => $filas) {
+            $borradores = array_values(array_map(fn($b) => (object)[
+                'role' => (int)$b->userid === $userid ? 'tutor' : 'learner',
+                'kind' => $b->kind,
+                'courseid' => (int)$b->courseid,
+                'created' => transform::datetime($b->timecreated),
+                'sent' => $b->timesent ? transform::datetime($b->timesent) : null,
+                'edited' => transform::yesno($b->edited),
+            ], $DB->get_records_sql(
+                "SELECT * FROM {local_flowsupervisor_aidraft} t WHERE (t.userid = :b1 OR t.learnerid = :b2) AND $donde
+                 ORDER BY t.id",
+                $params + ['b1' => $userid, 'b2' => $userid]
+            )));
+
+            $bloques = ['days' => $dias, 'index' => $indice, 'pending' => $pendientes, 'aidrafts' => $borradores];
+            foreach ($bloques as $clave => $filas) {
                 if ($filas) {
                     $datos[$clave] = $filas;
                 }
@@ -406,7 +443,7 @@ class provider implements
             return;
         }
         [$donde, $params] = self::where_course($context);
-        foreach (array_merge(self::PERCOURSE, ['local_flowsupervisor_pending']) as $tabla) {
+        foreach (array_merge(self::PERCOURSE, ['local_flowsupervisor_pending', 'local_flowsupervisor_aidraft']) as $tabla) {
             self::delete_ids($tabla, $DB->get_fieldset_sql("SELECT t.id FROM {{$tabla}} t WHERE $donde", $params));
         }
     }
@@ -483,6 +520,11 @@ class provider implements
                 $pin + $params
             ));
         }
+        [$in2, $pin2] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'v');
+        self::delete_ids('local_flowsupervisor_aidraft', $DB->get_fieldset_sql(
+            "SELECT t.id FROM {local_flowsupervisor_aidraft} t WHERE (t.userid $in OR t.learnerid $in2) AND $donde",
+            $pin + $pin2 + $params
+        ));
         $pendientes = "SELECT t.id FROM {local_flowsupervisor_pending} t WHERE t.%s $in AND $donde";
         self::delete_ids('local_flowsupervisor_pending', $DB->get_fieldset_sql(sprintf($pendientes, 'learnerid'), $pin + $params));
         foreach (['tutorid', 'closedby'] as $campo) {

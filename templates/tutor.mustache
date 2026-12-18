@@ -19,6 +19,9 @@
 
     Record of a tutor, also used as "My activity" (own = true).
 
+    @copyright 2026 FormaFlow (Rocío Fernández Peral)
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
     Example context (json):
     {
         "own": false, "fullname": "Ana Ruiz", "username": "aruiz", "initials": "AR",
@@ -33,6 +36,7 @@
         "breakdown": [{"key": "presence", "name": "Presence", "help": "", "score": "40", "width": 40, "light": "red",
                        "nodata": false, "weight": 25, "share": "25", "points": "10.0"}],
         "courses": [], "hascourses": false, "items": [], "hasitems": false, "moreitems": "",
+        "showinactive": false, "inactivehelp": "", "inactive": [], "hasinactive": false, "workersurl": "#",
         "sessions": [], "hassessions": false, "flags": [], "hasflags": false
     }
 }}
@@ -171,6 +175,33 @@
             {{#moreitems}}<p class="sfv-note">{{moreitems}}</p>{{/moreitems}}
         </div>
 
+        {{#showinactive}}
+        <div class="sfv-card">
+            <div class="sfv-title-row"><h3>{{#str}}ai:inactive, local_flowsupervisor{{/str}}</h3></div>
+            <p class="sfv-note">{{inactivehelp}}</p>
+            {{#hasinactive}}
+            <ul class="sfv-items">
+                {{#inactive}}
+                <li class="sfv-item">
+                    <span class="sfv-item-text">
+                        <a href="{{url}}">{{name}}</a>
+                        <small>{{course}}</small>
+                    </span>
+                    <span class="sfv-item-side">
+                        {{#draft}}
+                        <button type="button" class="sfv-button sfv-button-small" data-flowsupervisor-draft
+                            data-kind="{{kind}}" data-itemid="{{itemid}}" data-courseid="{{courseid}}">{{label}}</button>
+                        {{/draft}}
+                        <span class="sfv-pill sfv-status-amber">{{days}}</span>
+                    </span>
+                </li>
+                {{/inactive}}
+            </ul>
+            {{/hasinactive}}
+            {{^hasinactive}}<p class="sfv-note">{{#str}}ai:inactivenone, local_flowsupervisor{{/str}}</p>{{/hasinactive}}
+        </div>
+        {{/showinactive}}
+
         {{#hassessions}}
         <div class="sfv-card">
             <div class="sfv-title-row"><h3>{{#str}}record:sessions, local_flowsupervisor{{/str}}</h3></div>
@@ -194,6 +225,6 @@
         </div>
         {{/hassessions}}
 
-        <p class="sfv-note">{{#own}}{{#str}}my:note, local_flowsupervisor{{/str}}{{/own}}{{^own}}{{#str}}panel:note, local_flowsupervisor{{/str}}{{/own}}</p>
+        <p class="sfv-note">{{#own}}{{#str}}my:note, local_flowsupervisor{{/str}} <a href="{{workersurl}}">{{#str}}my:workers, local_flowsupervisor{{/str}}</a>{{/own}}{{^own}}{{#str}}panel:note, local_flowsupervisor{{/str}}{{/own}}</p>
     </div>
 </div>

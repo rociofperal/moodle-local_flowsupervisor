@@ -16,6 +16,7 @@
 
 namespace local_flowsupervisor\output;
 
+use local_flowsupervisor\local\ai_drafts;
 use local_flowsupervisor\local\hours;
 use local_flowsupervisor\local\pending;
 use local_flowsupervisor\local\report;
@@ -246,13 +247,67 @@ class tutor_record implements \renderable, \templatable {
             'breakdown' => helper::breakdown($indice),
             'courses' => $porcurso,
             'hascourses' => (bool)$porcurso,
-            'items' => array_map(fn($i) => helper::item($i, true), array_slice($abiertos, 0, 10)),
+            'items' => array_map(fn($i) => $this->with_draft(helper::item($i, true), $i), array_slice($abiertos, 0, 10)),
             'hasitems' => (bool)$abiertos,
             'moreitems' => count($abiertos) > 10 ? helper::str('record:moreitems', count($abiertos) - 10) : '',
             'sessions' => array_values($sesiones),
             'hassessions' => (bool)$sesiones,
             'flags' => array_values($marcas),
             'hasflags' => (bool)$marcas,
-        ];
+            'workersurl' => (new \moodle_url('/local/flowsupervisor/workers.php'))->out(false),
+        ] + $this->inactive();
+    }
+
+    /**
+     * Adds the "Propose a reply" button to an item of the tutor's own record, where they may ask for
+     * an AI draft.
+     *
+     * @param array $fila Item as exported.
+     * @param \stdClass $item Pending item.
+     * @return array
+     */
+    protected function with_draft(array $fila, \stdClass $item): array {
+        if (
+            $this->own && in_array($item->type, ai_drafts::KINDS, true)
+            && ai_drafts::can_draft($this->userid, (int)$item->courseid)
+        ) {
+            $fila['draft'] = ['kind' => $item->type, 'itemid' => (int)$item->id, 'courseid' => 0,
+                'label' => helper::str('ai:propose')];
+        }
+        return $fila;
+    }
+
+    /**
+     * Learners of the tutor who have stopped coming in, only in their own record and only where AI
+     * drafts are on in some course.
+     *
+     * @return array
+     */
+    protected function inactive(): array {
+        global $DB;
+        $vacio = ['showinactive' => false, 'inactive' => [], 'hasinactive' => false, 'inactivehelp' => ''];
+        if (!$this->own || ai_drafts::mode() === ai_drafts::OFF || !ai_drafts::ai_available()) {
+            return $vacio;
+        }
+        $permitido = [];
+        $filas = [];
+        foreach (array_slice(ai_drafts::inactive_learners($this->userid, $this->now), 0, 20) as $i) {
+            $permitido[$i->courseid] ??= ai_drafts::can_draft($this->userid, $i->courseid);
+            $u = $DB->get_record('user', ['id' => $i->learnerid], 'id, ' . implode(', ', \core_user\fields::get_name_fields()));
+            $fila = [
+                'name' => $u ? fullname($u) : '?',
+                'url' => (new \moodle_url('/user/view.php', ['id' => $i->learnerid, 'course' => $i->courseid]))->out(false),
+                'course' => format_string((string)$DB->get_field('course', 'fullname', ['id' => $i->courseid])),
+                'days' => helper::str('ai:inactivedays', $i->days),
+            ];
+            if ($permitido[$i->courseid]) {
+                $fila['draft'] = ['kind' => ai_drafts::INACTIVE, 'itemid' => $i->learnerid, 'courseid' => $i->courseid,
+                    'label' => helper::str('ai:proposemessage')];
+            }
+            $filas[] = $fila;
+        }
+        $dias = max(1, (int)get_config('local_flowsupervisor', 'inactivedays') ?: 7);
+        return ['showinactive' => true, 'inactive' => $filas, 'hasinactive' => (bool)$filas,
+            'inactivehelp' => helper::str('ai:inactive_help', $dias)];
     }
 }

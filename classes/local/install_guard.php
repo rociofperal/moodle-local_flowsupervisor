@@ -22,7 +22,7 @@ namespace local_flowsupervisor\local;
  * A real failure of local_fundae broke the Moodle installer: a get_config() called from the
  * footer while the schema did not exist yet. To keep that from happening again, every piece of
  * code that runs on every request (output hooks, navigation callbacks, anything) asks this class
- * first and does not touch get_config(), the database, the cache or licencia::estado() until it
+ * first and does not touch get_config(), the database, the cache or license::status() until it
  * says so.
  *
  * Order of the checks (specification 6.5), cheapest and safest first:

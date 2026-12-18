@@ -27,7 +27,7 @@ require_once($CFG->libdir . '/pdflib.php');
  * tinted header and the traffic lights of the panel.
  *
  * The same data always gives the same file: TCPDF's dates and random identifiers are pinned down
- * from the content, as FUNDAE Flow does with its dossier.
+ * from the content, as the other FormaFlow plugins do with their dossiers.
  *
  * Every text arrives already translated; this class only draws.
  *

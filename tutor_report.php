@@ -26,7 +26,7 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/filelib.php');
 
 use local_flowsupervisor\local\hours;
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 use local_flowsupervisor\local\report;
 use local_flowsupervisor\local\tutor_report;
 
@@ -39,7 +39,7 @@ $DB->get_record('user', ['id' => $id, 'deleted' => 0], 'id', MUST_EXIST);
 report::require_view_tutor((int)$USER->id, $id, $ahora);
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/tutor_report.php', ['id' => $id]));
-licencia::exigir();
+license::require_unlocked();
 
 $semana = $week ? hours::week_start($week) : report::last_week($ahora);
 $semana = min($semana, report::last_week($ahora));

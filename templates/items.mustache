@@ -19,11 +19,16 @@
 
     Pending items, oldest first, each with a link to answer or grade it and how long it has waited.
 
+    @copyright 2026 FormaFlow (Rocío Fernández Peral)
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
     Example context (json):
     {
         "items": [
             {"label": "Forum «Questions» · Ana Ruiz", "url": "#", "wait": "74 business hours", "light": "red",
-             "overdue": true, "course": "Basic safety"}
+             "overdue": true, "course": "Basic safety",
+             "draft": {"kind": "forum", "itemid": 12, "courseid": 0, "label": "Propose a reply"}
+            }
         ]
     }
 }}
@@ -34,7 +39,13 @@
             {{#url}}<a href="{{url}}">{{label}}</a>{{/url}}{{^url}}{{label}}{{/url}}
             {{#course}}<small>{{course}}</small>{{/course}}
         </span>
-        <span class="sfv-pill sfv-status-{{light}}">{{wait}}</span>
+        <span class="sfv-item-side">
+            {{#draft}}
+            <button type="button" class="sfv-button sfv-button-small" data-flowsupervisor-draft
+                data-kind="{{kind}}" data-itemid="{{itemid}}" data-courseid="{{courseid}}">{{label}}</button>
+            {{/draft}}
+            <span class="sfv-pill sfv-status-{{light}}">{{wait}}</span>
+        </span>
     </li>
     {{/items}}
 </ul>

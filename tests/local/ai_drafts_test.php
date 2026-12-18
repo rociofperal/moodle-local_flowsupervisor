@@ -200,8 +200,15 @@ final class ai_drafts_test extends advanced_testcase {
         $envio->id = $DB->insert_record('assign_submission', $envio);
         $DB->insert_record('assignsubmission_onlinetext', (object)['assignment' => $tarea->id, 'submission' => $envio->id,
             'onlinetext' => 'TEXTO DEL TRABAJO QUE NO DEBE SALIR', 'onlineformat' => FORMAT_HTML]);
-        pending::open(pending::ASSIGN, (int)$this->curso->id, (int)$cm->id, (int)$tarea->id, (int)$this->alumno->id,
-            (int)$envio->id, time());
+        pending::open(
+            pending::ASSIGN,
+            (int)$this->curso->id,
+            (int)$cm->id,
+            (int)$tarea->id,
+            (int)$this->alumno->id,
+            (int)$envio->id,
+            time()
+        );
         $item = $DB->get_record('local_flowsupervisor_pending', ['type' => pending::ASSIGN], '*', MUST_EXIST);
 
         $this->setUser($this->tutor);
@@ -299,11 +306,19 @@ final class ai_drafts_test extends advanced_testcase {
         $this->assertEquals(12, $lista[0]->days);
 
         $this->setUser($this->tutor);
-        $prompt = ai_drafts::prompt(ai_drafts::INACTIVE, (int)$this->alumno->id, (int)$this->tutor->id,
-            (int)$this->curso->id);
+        $prompt = ai_drafts::prompt(
+            ai_drafts::INACTIVE,
+            (int)$this->alumno->id,
+            (int)$this->tutor->id,
+            (int)$this->curso->id
+        );
         $this->assertStringContainsString('12', $prompt);
-        $borrador = ai_drafts::generate(ai_drafts::INACTIVE, (int)$this->alumno->id, (int)$this->tutor->id,
-            (int)$this->curso->id);
+        $borrador = ai_drafts::generate(
+            ai_drafts::INACTIVE,
+            (int)$this->alumno->id,
+            (int)$this->tutor->id,
+            (int)$this->curso->id
+        );
         $enviado = ai_drafts::send((int)$borrador->id, 'Hola Luis, ¿cómo vas?', (int)$this->tutor->id);
         $mensaje = $DB->get_record('messages', ['id' => $enviado->sentid], '*', MUST_EXIST);
         $this->assertEquals($this->tutor->id, $mensaje->useridfrom);

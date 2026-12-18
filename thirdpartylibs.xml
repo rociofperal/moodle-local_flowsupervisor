@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<libraries>
+    <library>
+        <location>fonts/Manrope.woff2</location>
+        <name>Manrope</name>
+        <version>4.504</version>
+        <license>OFL</license>
+        <licenseversion>1.1</licenseversion>
+        <copyrights>
+            <copyright>2018 The Manrope Project Authors</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>fonts/IBMPlexMono-500.woff2</location>
+        <name>IBM Plex Mono Medium</name>
+        <version>2.3</version>
+        <license>OFL</license>
+        <licenseversion>1.1</licenseversion>
+        <copyrights>
+            <copyright>2017 IBM Corp.</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>fonts/IBMPlexMono-600.woff2</location>
+        <name>IBM Plex Mono SemiBold</name>
+        <version>2.3</version>
+        <license>OFL</license>
+        <licenseversion>1.1</licenseversion>
+        <copyrights>
+            <copyright>2017 IBM Corp.</copyright>
+        </copyrights>
+    </library>
+</libraries>

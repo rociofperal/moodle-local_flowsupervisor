@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.0.0 (2026121800)
+
+First stable release.
+
+### Added
+
+- AI reply drafts for the tutor. In "My activity", each pending forum post, private message and
+  submission has a "Propose a reply" button, and a new list shows the learners who have not
+  entered a course for some days (setting "Days without entering", 7 by default), each with
+  "Propose a message". The draft is written by the AI subsystem of Moodle (generate_text), only
+  after the tutor has accepted the AI policy of the site. The tutor edits it and sends it from
+  their own account: as a forum reply or as a private message. Nothing is sent alone.
+  - For a submission the draft is a message to the learner, never grading feedback, and the work
+    itself is never sent to the AI. The AI is told not to propose or mention any grade.
+  - Only the first name of the learner goes to the AI, never their surname or email.
+  - Every draft is recorded (table local_flowsupervisor_aidraft: who, course, learner, when it was
+    sent, which post or message it became, whether the tutor changed it; only a SHA-256 of the
+    draft is kept) and the log has the event "AI reply draft sent by the tutor".
+  - The quality index does not use AI and drafts do not change it.
+  - Setting "AI reply drafts": off (default), only in the courses that switch them on (new course
+    field in the section Tutor supervision) or in every course. The course setting of Moodle that
+    switches AI tools off is respected. Optional line at the end of the message saying it was
+    drafted with the help of AI.
+  - New capability local/flowsupervisor:aidraft (editing and non-editing teachers).
+  - Web services local_flowsupervisor_draft_generate and local_flowsupervisor_draft_send.
+- Page "Information for the workers' representatives" (workers.php), for article 64.4.d of the
+  Spanish Workers' Statute: what is measured, with the values set on the site, the weights and
+  thresholds of the index, what the plugin never does, which roles see the figures, digital
+  disconnection and how long the data is kept. Linked from the settings and from "My activity".
+- thirdpartylibs.xml with the fonts (Manrope 4.504 and IBM Plex Mono 2.3, SIL OFL 1.1).
+
+### Changed
+
+- The wizard templates and the README name the kind of training, not the bodies or the
+  qualifications: "Training programmed by companies (subsidised)" and "Employment training with a
+  minimum tutor dedication". The saved rules do not change.
+- The ratio of 80 learners per tutor cites Real Decreto 694/2017, article 4.2 (it cited Orden
+  TMS/369/2019 by mistake).
+- English names for the licence: page license.php (licencia.php redirects to it), class
+  local\license, task check_license, strings license:* and settings license_*. The upgrade moves
+  the stored key and proof to the new settings, so an active licence stays active.
+- The licence page and settings no longer point to getting another licence: they say what the
+  licence covers and give the support address.
+- Every CSS rule is scoped to the pages of the plugin (.path-local-flowsupervisor).
+- Copyright line in every template.
+- Privacy API: the AI drafts table and the link to the AI subsystem of Moodle are declared,
+  exported and deleted.
+
 ## 0.10.6 (2026121500)
 
 ### Changed
@@ -129,7 +177,7 @@
   open questions and submissions.
 - My activity (profile of each tutor, when the setting allows it): the same record as coordination
   sees.
-- Same design as the record view of FUNDAE Flow and the Tutor Flow dashboard: theme colour band,
+- Same design as the other FormaFlow plugins: theme colour band,
   white cards, Manrope (bundled, OFL), works with dark themes and on mobile.
 ## 0.7.0, also (phase 9: privacy, retention and demo data)
 
@@ -187,11 +235,11 @@
 
 ### Changed
 
-- Wizard templates decided by FormaFlow, each with its explanation: certificados de profesionalidad,
-  30 minutes per learner and week (the 10 hours a week for every 20 learners of Royal Decree 34/2008,
-  article 13, repealed by Royal Decree 659/2023 but kept in regional rules); FUNDAE e-learning,
-  a connection on at least 2 days a week and 25 % of the course hours (FUNDAE sets no minimum: a
-  FormaFlow recommendation); private training, 2 hours a week on at least 1 day.
+- Wizard templates decided by FormaFlow, each with its explanation: employment training with a minimum
+  tutor dedication, 30 minutes per learner and week (the 10 hours a week for every 20 learners of Royal Decree 34/2008,
+  article 13, repealed by Royal Decree 659/2023 but kept in regional rules); training programmed by
+  companies, a connection on at least 2 days a week and 25 % of the course hours (no minimum is
+  set for it: a FormaFlow recommendation); private training, 2 hours a week on at least 1 day.
 
 ## 0.4.0 (2026112600)
 
@@ -199,7 +247,8 @@
 
 - Set-up wizard (*Site administration > Plugins > Local plugins > Dedication of the tutors*): how the
   centre measures the dedication of its tutors, with examples of what each rule asks and three
-  starting templates (FUNDAE e-learning, certificados de profesionalidad, private training) whose
+  starting templates (training programmed by companies, employment training with a minimum tutor
+  dedication, private training) whose
   values are provisional. Rules add up: fixed hours per week, a percentage of the hours of each
   course (spread over the course dates, only the part inside the period) and minutes per learner and
   week. Control period of a week or a calendar month; minimum days with a connection; maximum working
@@ -237,7 +286,7 @@
 
 ### Added
 
-- Tutor map (`local	utor_map`): running courses; tutors of a course by the tutoring roles of the
+- Tutor map (`local\tutor_map`): running courses; tutors of a course by the tutoring roles of the
   settings, assigned in the course or inherited from its categories; with separate groups a tutor
   answers only for their groups; active learners (active enrolment and a student-archetype role);
   load of each tutor as distinct learners across their running courses against the ratio of 80;

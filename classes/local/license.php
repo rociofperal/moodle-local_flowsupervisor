@@ -32,25 +32,25 @@ namespace local_flowsupervisor\local;
  * @copyright  2026 FormaFlow (Rocío Fernández Peral)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class licencia {
+class license {
     /** @var string Component that this licence protects. */
-    public const COMPONENTE = 'local_flowsupervisor';
+    public const COMPONENT = 'local_flowsupervisor';
 
     /** @var string Product name, as the licence server knows it. */
-    public const PRODUCTO = 'Supervisor Flow';
+    public const PRODUCT = 'Supervisor Flow';
 
     /**
      * @var string Prefix of the licence keys of this product, by the FF-<slug> convention of the
      * other FormaFlow plugins (FF-FUN-...). Informative: the client never validates the key format,
      * the server does. Confirmed by the registration on the licence server (24 November 2026).
      */
-    public const PREFIJO_CLAVE = 'FF-SUP';
+    public const KEY_PREFIX = 'FF-SUP';
 
     /** @var string Licence server endpoint. */
     public const URL = 'https://licencias.formaflow.es/v1/licencias';
 
     /** @var string FormaFlow licence server public key (RSA 2048, PEM): the same in the three plugins. */
-    public const CLAVE_PUBLICA = "-----BEGIN PUBLIC KEY-----\n"
+    public const PUBLIC_KEY = "-----BEGIN PUBLIC KEY-----\n"
         . "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA06fPzgjIfjgPKPHwKdLa\n"
         . "i3/WsxzURsMYQr7/F2ivpU2jqAW8iyMYXP4P+qlg/tC5op5ugCSUXLFExMVuTnnH\n"
         . "jeiPBoo854Z2UwAxO8Pjhn0mqOwSIvAuWUMkLxOuGuDQlvZyDO37uPtp1bALipOH\n"
@@ -61,13 +61,13 @@ class licencia {
         . "-----END PUBLIC KEY-----\n";
 
     /** @var string[] States that unlock the plugin. */
-    public const ESTADOS_VALIDOS = ['valida', 'pruebas'];
+    public const VALID_STATES = ['valida', 'pruebas'];
 
     /** @var string[] States that are not an answer: never stored, they change nothing. */
-    public const NO_ES_RESPUESTA = ['peticion_invalida', 'error_servidor'];
+    public const NOT_AN_ANSWER = ['peticion_invalida', 'error_servidor'];
 
     /** @var string|null Public key used instead of CLAVE_PUBLICA, only under PHPUnit. */
-    public static $clavepublicapruebas = null;
+    public static $testpublickey = null;
 
     /** @var \stdClass|null Per-request cache of estado(). */
     protected static $cache = null;
@@ -81,7 +81,7 @@ class licencia {
      * @param string $url
      * @return string
      */
-    public static function normalizar(string $url): string {
+    public static function normalise(string $url): string {
         $url = strtolower(trim($url));
         $url = preg_replace('#^https?://#', '', $url);
         $url = preg_replace('#^www\.#', '', $url);
@@ -95,8 +95,8 @@ class licencia {
      * @param string $clave
      * @return \stdClass {ok: bool, datos?: \stdClass, error?: string}
      */
-    public static function activar(string $clave): \stdClass {
-        return self::llamar('activar', preg_replace('/\s+/', '', $clave));
+    public static function activate(string $clave): \stdClass {
+        return self::call_server('activar', preg_replace('/\s+/', '', $clave));
     }
 
     /**
@@ -105,8 +105,8 @@ class licencia {
      *
      * @return \stdClass {ok: bool, datos?: \stdClass, error?: string}
      */
-    public static function comprobar(): \stdClass {
-        return self::llamar('comprobar', (string)get_config(self::COMPONENTE, 'licencia_clave'));
+    public static function check(): \stdClass {
+        return self::call_server('comprobar', (string)get_config(self::COMPONENT, 'license_key'));
     }
 
     /**
@@ -117,15 +117,15 @@ class licencia {
      * @param string|null $nonce Only for tests: the nonce to send. A new random one otherwise.
      * @return \stdClass {ok: bool, datos?: \stdClass, error?: string}
      */
-    public static function llamar(string $accion, string $clave, ?string $nonce = null): \stdClass {
+    public static function call_server(string $accion, string $clave, ?string $nonce = null): \stdClass {
         global $CFG;
         require_once($CFG->libdir . '/filelib.php');
 
         $nonce = $nonce ?? random_string(32);
-        $version = self::version_en_disco();
+        $version = self::version_on_disk();
         $cuerpo = json_encode([
             'accion' => $accion,
-            'componente' => self::COMPONENTE,
+            'componente' => self::COMPONENT,
             'wwwroot' => $CFG->wwwroot,
             'siteidentifier' => $CFG->siteidentifier,
             'clave' => $clave,
@@ -142,38 +142,38 @@ class licencia {
         $codigo = (int)($info['http_code'] ?? 0);
         if ($curl->get_errno() || ($codigo !== 0 && $codigo >= 400)) {
             $detalle = $curl->error ?: 'HTTP ' . $codigo;
-            return self::fallo(get_string('licencia:error_conexion', self::COMPONENTE, $detalle));
+            return self::failure(get_string('license:error_connection', self::COMPONENT, $detalle));
         }
 
         $respuesta = json_decode((string)$texto);
         if (!is_object($respuesta) || !isset($respuesta->datos, $respuesta->firma) || !is_string($respuesta->datos)) {
-            return self::fallo(get_string('licencia:error_firma', self::COMPONENTE));
+            return self::failure(get_string('license:error_signature', self::COMPONENT));
         }
-        if (!self::firma_valida($respuesta->datos, (string)$respuesta->firma)) {
-            return self::fallo(get_string('licencia:error_firma', self::COMPONENTE));
+        if (!self::valid_signature($respuesta->datos, (string)$respuesta->firma)) {
+            return self::failure(get_string('license:error_signature', self::COMPONENT));
         }
         $datos = json_decode($respuesta->datos);
         if (!is_object($datos)) {
-            return self::fallo(get_string('licencia:error_respuesta', self::COMPONENTE));
+            return self::failure(get_string('license:error_response', self::COMPONENT));
         }
-        if (in_array((string)($datos->estado ?? ''), self::NO_ES_RESPUESTA, true)) {
-            return self::fallo(get_string('licencia:error_servidor', self::COMPONENTE, (string)$datos->estado));
+        if (in_array((string)($datos->estado ?? ''), self::NOT_AN_ANSWER, true)) {
+            return self::failure(get_string('license:error_server', self::COMPONENT, (string)$datos->estado));
         }
         if (
             (int)($datos->v ?? 0) !== 1
-            || ($datos->componente ?? null) !== self::COMPONENTE
+            || ($datos->componente ?? null) !== self::COMPONENT
             || ($datos->nonce ?? null) !== $nonce
             || ($datos->siteidentifier ?? null) !== $CFG->siteidentifier
-            || ($datos->sitio ?? null) !== self::normalizar($CFG->wwwroot)
+            || ($datos->sitio ?? null) !== self::normalise($CFG->wwwroot)
         ) {
-            return self::fallo(get_string('licencia:error_respuesta', self::COMPONENTE));
+            return self::failure(get_string('license:error_response', self::COMPONENT));
         }
 
-        set_config('licencia_datos', $respuesta->datos, self::COMPONENTE);
-        set_config('licencia_firma', (string)$respuesta->firma, self::COMPONENTE);
-        set_config('licencia_clave', $clave, self::COMPONENTE);
-        set_config('licencia_comprobada_el', time(), self::COMPONENTE);
-        unset_config('licencia_error', self::COMPONENTE);
+        set_config('license_data', $respuesta->datos, self::COMPONENT);
+        set_config('license_signature', (string)$respuesta->firma, self::COMPONENT);
+        set_config('license_key', $clave, self::COMPONENT);
+        set_config('license_checked', time(), self::COMPONENT);
+        unset_config('license_error', self::COMPONENT);
         self::$cache = null;
 
         return (object)['ok' => true, 'datos' => $datos];
@@ -184,34 +184,34 @@ class licencia {
      *
      * @return \stdClass {desbloqueado: bool, motivo: string, datos: ?\stdClass}
      */
-    public static function estado(): \stdClass {
+    public static function status(): \stdClass {
         global $CFG;
 
         if (self::$cache !== null) {
             return self::$cache;
         }
-        $estado = (object)['desbloqueado' => false, 'motivo' => 'sin_justificante', 'datos' => null];
-        $texto = (string)get_config(self::COMPONENTE, 'licencia_datos');
-        $firma = (string)get_config(self::COMPONENTE, 'licencia_firma');
+        $estado = (object)['unlocked' => false, 'reason' => 'sin_justificante', 'datos' => null];
+        $texto = (string)get_config(self::COMPONENT, 'license_data');
+        $firma = (string)get_config(self::COMPONENT, 'license_signature');
         if ($texto !== '' && $firma !== '') {
-            $datos = self::firma_valida($texto, $firma) ? json_decode($texto) : null;
+            $datos = self::valid_signature($texto, $firma) ? json_decode($texto) : null;
             if (!is_object($datos)) {
-                $estado->motivo = 'firma';
+                $estado->reason = 'firma';
             } else {
                 $estado->datos = $datos;
                 if (
-                    ($datos->componente ?? null) !== self::COMPONENTE
+                    ($datos->componente ?? null) !== self::COMPONENT
                     || ($datos->siteidentifier ?? null) !== $CFG->siteidentifier
-                    || ($datos->sitio ?? null) !== self::normalizar($CFG->wwwroot)
+                    || ($datos->sitio ?? null) !== self::normalise($CFG->wwwroot)
                 ) {
-                    $estado->motivo = 'otro_sitio';
-                } else if (!in_array((string)($datos->estado ?? ''), self::ESTADOS_VALIDOS, true)) {
-                    $estado->motivo = (string)($datos->estado ?? '');
+                    $estado->reason = 'otro_sitio';
+                } else if (!in_array((string)($datos->estado ?? ''), self::VALID_STATES, true)) {
+                    $estado->reason = (string)($datos->estado ?? '');
                 } else if ((int)($datos->valido_hasta ?? 0) <= time()) {
-                    $estado->motivo = 'caducado';
+                    $estado->reason = 'caducado';
                 } else {
-                    $estado->desbloqueado = true;
-                    $estado->motivo = '';
+                    $estado->unlocked = true;
+                    $estado->reason = '';
                 }
             }
         }
@@ -223,8 +223,8 @@ class licencia {
      *
      * @return bool
      */
-    public static function desbloqueado(): bool {
-        return self::estado()->desbloqueado;
+    public static function unlocked(): bool {
+        return self::status()->unlocked;
     }
 
     /**
@@ -233,14 +233,14 @@ class licencia {
      *
      * @return void
      */
-    public static function exigir(): void {
-        if (self::desbloqueado()) {
+    public static function require_unlocked(): void {
+        if (self::unlocked()) {
             return;
         }
         if (has_capability('moodle/site:config', \context_system::instance())) {
-            redirect(new \moodle_url('/local/flowsupervisor/licencia.php'));
+            redirect(new \moodle_url('/local/flowsupervisor/license.php'));
         }
-        throw new \moodle_exception('licencia:bloqueado', self::COMPONENTE);
+        throw new \moodle_exception('license:locked', self::COMPONENT);
     }
 
     /**
@@ -248,9 +248,9 @@ class licencia {
      *
      * @return void
      */
-    public static function exigir_servicio(): void {
-        if (!self::desbloqueado()) {
-            throw new \moodle_exception('licencia:bloqueado', self::COMPONENTE);
+    public static function require_unlocked_service(): void {
+        if (!self::unlocked()) {
+            throw new \moodle_exception('license:locked', self::COMPONENT);
         }
     }
 
@@ -259,7 +259,7 @@ class licencia {
      *
      * @return void
      */
-    public static function olvidar(): void {
+    public static function forget(): void {
         self::$cache = null;
     }
 
@@ -270,9 +270,9 @@ class licencia {
      * @param string $firma Base64.
      * @return bool
      */
-    protected static function firma_valida(string $datos, string $firma): bool {
-        $pem = (defined('PHPUNIT_TEST') && PHPUNIT_TEST && self::$clavepublicapruebas !== null)
-            ? self::$clavepublicapruebas : self::CLAVE_PUBLICA;
+    protected static function valid_signature(string $datos, string $firma): bool {
+        $pem = (defined('PHPUNIT_TEST') && PHPUNIT_TEST && self::$testpublickey !== null)
+            ? self::$testpublickey : self::PUBLIC_KEY;
         if ($pem === '' || $firma === '') {
             return false;
         }
@@ -290,8 +290,8 @@ class licencia {
      * @param string $mensaje
      * @return \stdClass
      */
-    protected static function fallo(string $mensaje): \stdClass {
-        set_config('licencia_error', userdate(time()) . ' · ' . $mensaje, self::COMPONENTE);
+    protected static function failure(string $mensaje): \stdClass {
+        set_config('license_error', userdate(time()) . ' · ' . $mensaje, self::COMPONENT);
         return (object)['ok' => false, 'error' => $mensaje];
     }
 
@@ -300,7 +300,7 @@ class licencia {
      *
      * @return \stdClass {version: int, release: string}
      */
-    protected static function version_en_disco(): \stdClass {
+    protected static function version_on_disk(): \stdClass {
         $plugin = new \stdClass();
         include(__DIR__ . '/../../version.php');
         return (object)['version' => (int)$plugin->version, 'release' => (string)$plugin->release];

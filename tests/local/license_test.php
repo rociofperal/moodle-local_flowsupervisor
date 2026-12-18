@@ -27,10 +27,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @package    local_flowsupervisor
  * @copyright  2026 FormaFlow (Rocío Fernández Peral)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_flowsupervisor\local\licencia
+ * @covers     \local_flowsupervisor\local\license
  */
-#[CoversClass(licencia::class)]
-final class licencia_test extends advanced_testcase {
+#[CoversClass(license::class)]
+final class license_test extends advanced_testcase {
     /** @var \OpenSSLAsymmetricKey|resource Private key of the tests. */
     protected static $privada;
 
@@ -56,8 +56,8 @@ final class licencia_test extends advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
-        licencia::$clavepublicapruebas = self::$publica;
-        licencia::olvidar();
+        license::$testpublickey = self::$publica;
+        license::forget();
     }
 
     /**
@@ -66,8 +66,8 @@ final class licencia_test extends advanced_testcase {
      * @return void
      */
     protected function tearDown(): void {
-        licencia::$clavepublicapruebas = null;
-        licencia::olvidar();
+        license::$testpublickey = null;
+        license::forget();
         parent::tearDown();
     }
 
@@ -82,17 +82,17 @@ final class licencia_test extends advanced_testcase {
         return array_merge([
             'v' => 1,
             'accion' => 'activar',
-            'componente' => licencia::COMPONENTE,
+            'componente' => license::COMPONENT,
             'clave' => 'CLAVE-PRUEBA',
             'nonce' => 'nonce-de-prueba',
-            'sitio' => licencia::normalizar($CFG->wwwroot),
+            'sitio' => license::normalise($CFG->wwwroot),
             'siteidentifier' => $CFG->siteidentifier,
             'emitido' => time(),
             'valido_hasta' => time() + 37 * DAYSECS,
             'estado' => 'valida',
             'bloquear' => false,
             'mensaje' => 'Licencia válida.',
-            'plugin' => licencia::PRODUCTO,
+            'plugin' => license::PRODUCT,
         ], $cambios);
     }
 
@@ -116,9 +116,9 @@ final class licencia_test extends advanced_testcase {
      */
     protected function guardar(array $datos): void {
         [$texto, $firma] = $this->firmar($datos);
-        set_config('licencia_datos', $texto, licencia::COMPONENTE);
-        set_config('licencia_firma', $firma, licencia::COMPONENTE);
-        licencia::olvidar();
+        set_config('license_data', $texto, license::COMPONENT);
+        set_config('license_signature', $firma, license::COMPONENT);
+        license::forget();
     }
 
     /**
@@ -127,9 +127,9 @@ final class licencia_test extends advanced_testcase {
      * @return void
      */
     public function test_normalizar(): void {
-        $this->assertSame('campus.centro.es/moodle', licencia::normalizar('https://www.Campus.Centro.es/moodle/'));
-        $this->assertSame('campus.centro.es', licencia::normalizar('http://campus.centro.es?x=1#a'));
-        $this->assertSame('localhost:8088', licencia::normalizar('http://localhost:8088//'));
+        $this->assertSame('campus.centro.es/moodle', license::normalise('https://www.Campus.Centro.es/moodle/'));
+        $this->assertSame('campus.centro.es', license::normalise('http://campus.centro.es?x=1#a'));
+        $this->assertSame('localhost:8088', license::normalise('http://localhost:8088//'));
     }
 
     /**
@@ -138,8 +138,8 @@ final class licencia_test extends advanced_testcase {
      * @return void
      */
     public function test_sin_justificante_bloquea(): void {
-        $this->assertFalse(licencia::desbloqueado());
-        $this->assertSame('sin_justificante', licencia::estado()->motivo);
+        $this->assertFalse(license::unlocked());
+        $this->assertSame('sin_justificante', license::status()->reason);
     }
 
     /**
@@ -149,9 +149,9 @@ final class licencia_test extends advanced_testcase {
      */
     public function test_valida_y_pruebas_desbloquean(): void {
         $this->guardar($this->datos());
-        $this->assertTrue(licencia::desbloqueado());
+        $this->assertTrue(license::unlocked());
         $this->guardar($this->datos(['estado' => 'pruebas']));
-        $this->assertTrue(licencia::desbloqueado());
+        $this->assertTrue(license::unlocked());
     }
 
     /**
@@ -162,17 +162,17 @@ final class licencia_test extends advanced_testcase {
     public function test_lo_que_bloquea(): void {
         foreach (['otro_campus', 'mismo_sitio_otra_direccion', 'revocada', 'suspendida', 'sin_clave'] as $estado) {
             $this->guardar($this->datos(['estado' => $estado, 'bloquear' => true]));
-            $this->assertFalse(licencia::desbloqueado(), $estado);
+            $this->assertFalse(license::unlocked(), $estado);
         }
 
         $this->guardar($this->datos(['valido_hasta' => time() - 1]));
-        $this->assertSame('caducado', licencia::estado()->motivo);
+        $this->assertSame('caducado', license::status()->reason);
 
         [$texto, $firma] = $this->firmar($this->datos());
-        set_config('licencia_datos', str_replace('valida', 'valida ', $texto), licencia::COMPONENTE);
-        set_config('licencia_firma', $firma, licencia::COMPONENTE);
-        licencia::olvidar();
-        $this->assertSame('firma', licencia::estado()->motivo);
+        set_config('license_data', str_replace('valida', 'valida ', $texto), license::COMPONENT);
+        set_config('license_signature', $firma, license::COMPONENT);
+        license::forget();
+        $this->assertSame('firma', license::status()->reason);
     }
 
     /**
@@ -183,12 +183,12 @@ final class licencia_test extends advanced_testcase {
     public function test_copia_en_otra_direccion_bloquea(): void {
         global $CFG;
         $this->guardar($this->datos());
-        $this->assertTrue(licencia::desbloqueado());
+        $this->assertTrue(license::unlocked());
 
         $CFG->wwwroot = 'https://copia.example.com';
-        licencia::olvidar();
-        $this->assertFalse(licencia::desbloqueado());
-        $this->assertSame('otro_sitio', licencia::estado()->motivo);
+        license::forget();
+        $this->assertFalse(license::unlocked());
+        $this->assertSame('otro_sitio', license::status()->reason);
     }
 
     /**
@@ -200,11 +200,11 @@ final class licencia_test extends advanced_testcase {
         [$texto, $firma] = $this->firmar($this->datos());
         \curl::mock_response(json_encode(['datos' => $texto, 'firma' => $firma]));
 
-        $resultado = licencia::llamar('activar', 'CLAVE-PRUEBA', 'nonce-de-prueba');
+        $resultado = license::call_server('activar', 'CLAVE-PRUEBA', 'nonce-de-prueba');
 
         $this->assertTrue($resultado->ok);
-        $this->assertSame('CLAVE-PRUEBA', get_config(licencia::COMPONENTE, 'licencia_clave'));
-        $this->assertTrue(licencia::desbloqueado());
+        $this->assertSame('CLAVE-PRUEBA', get_config(license::COMPONENT, 'license_key'));
+        $this->assertTrue(license::unlocked());
     }
 
     /**
@@ -221,11 +221,11 @@ final class licencia_test extends advanced_testcase {
         ];
         foreach ($casos as $caso => [$texto, $firma]) {
             \curl::mock_response(json_encode(['datos' => $texto, 'firma' => $firma]));
-            $resultado = licencia::llamar('activar', 'CLAVE-PRUEBA', 'nonce-de-prueba');
+            $resultado = license::call_server('activar', 'CLAVE-PRUEBA', 'nonce-de-prueba');
             $this->assertFalse($resultado->ok, $caso);
-            $this->assertFalse(get_config(licencia::COMPONENTE, 'licencia_datos'), $caso);
-            $this->assertNotEmpty(get_config(licencia::COMPONENTE, 'licencia_error'), $caso);
+            $this->assertFalse(get_config(license::COMPONENT, 'license_data'), $caso);
+            $this->assertNotEmpty(get_config(license::COMPONENT, 'license_error'), $caso);
         }
-        $this->assertFalse(licencia::desbloqueado());
+        $this->assertFalse(license::unlocked());
     }
 }

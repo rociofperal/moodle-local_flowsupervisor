@@ -91,5 +91,26 @@ function xmldb_local_flowsupervisor_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121400, 'local', 'flowsupervisor');
     }
 
+    if ($oldversion < 2026121800) {
+        // 1.0: the licence settings have English names. The stored key and proof are kept.
+        $nombres = ['licencia_clave' => 'license_key', 'licencia_datos' => 'license_data',
+            'licencia_firma' => 'license_signature', 'licencia_error' => 'license_error',
+            'licencia_comprobada_el' => 'license_checked'];
+        foreach ($nombres as $antiguo => $nuevo) {
+            $valor = get_config('local_flowsupervisor', $antiguo);
+            if ($valor !== false && get_config('local_flowsupervisor', $nuevo) === false) {
+                set_config($nuevo, $valor, 'local_flowsupervisor');
+            }
+            unset_config($antiguo, 'local_flowsupervisor');
+        }
+        \local_flowsupervisor\local\license::forget();
+        // 1.0: AI reply drafts of the tutor.
+        if (!$dbman->table_exists('local_flowsupervisor_aidraft')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_flowsupervisor_aidraft');
+        }
+        \local_flowsupervisor\local\ai_drafts::ensure_field();
+        upgrade_plugin_savepoint(true, 2026121800, 'local', 'flowsupervisor');
+    }
+
     return true;
 }

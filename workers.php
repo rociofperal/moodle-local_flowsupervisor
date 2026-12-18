@@ -14,33 +14,33 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace local_flowsupervisor\task;
-
 /**
- * Weekly check of the FormaFlow licence.
+ * Information for the workers' representatives (article 64.4.d of the Spanish Workers' Statute).
  *
  * @package    local_flowsupervisor
  * @copyright  2026 FormaFlow (Rocío Fernández Peral)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class comprobar_licencia extends \core\task\scheduled_task {
-    /**
-     * Name shown in the scheduled tasks list.
-     *
-     * @return string
-     */
-    public function get_name() {
-        return get_string('tarea:comprobar_licencia', 'local_flowsupervisor');
-    }
 
-    /**
-     * Renews the signed proof. A failure is recorded and changes nothing: the plugin keeps its
-     * current state until the stored proof expires.
-     *
-     * @return void
-     */
-    public function execute() {
-        $resultado = \local_flowsupervisor\local\licencia::comprobar();
-        mtrace($resultado->ok ? 'Licencia: ' . ($resultado->datos->estado ?? '') : 'Licencia: ' . $resultado->error);
-    }
+require(__DIR__ . '/../../config.php');
+
+require_login(null, false);
+if (!\local_flowsupervisor\output\workers_info::can_view((int)$USER->id)) {
+    throw new require_login_exception('workers:title');
 }
+$contexto = context_system::instance();
+$PAGE->set_context($contexto);
+$PAGE->set_url(new moodle_url('/local/flowsupervisor/workers.php'));
+$PAGE->set_pagelayout('report');
+$titulo = get_string('workers:title', 'local_flowsupervisor');
+$PAGE->set_title($titulo);
+$PAGE->set_heading($titulo);
+$PAGE->navbar->add($titulo);
+
+echo $OUTPUT->header();
+$output = $PAGE->get_renderer('core');
+echo $output->render_from_template(
+    'local_flowsupervisor/workers',
+    (new \local_flowsupervisor\output\workers_info())->export_for_template($output)
+);
+echo $OUTPUT->footer();

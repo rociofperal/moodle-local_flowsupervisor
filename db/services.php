@@ -32,4 +32,18 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_flowsupervisor_draft_generate' => [
+        'classname' => 'local_flowsupervisor\external\draft_generate',
+        'description' => 'AI reply draft for a pending item or an inactive learner of the tutor.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
+    'local_flowsupervisor_draft_send' => [
+        'classname' => 'local_flowsupervisor\external\draft_send',
+        'description' => 'Sends an AI reply draft, as the tutor edited it, from the tutor\'s account.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

@@ -4,13 +4,12 @@ Supervisor Flow lets the administration or the coordination of a training centre
 of its tutors on Moodle: weekly connection hours against a required minimum, response time to
 learners in business hours, grading time, initiatives of the tutor, load of learners per tutor, a
 quality index per tutor and per course, alerts to coordination and the tutoring dossier of a course
-or group for FUNDAE or the Servicio Público de Empleo Estatal (SEPE).
+or group for the inspection of employment training.
 
 > **Who it is for.** Spanish training providers that deliver e-learning on Moodle, in particular
-> FUNDAE-subsidised training and *certificados de profesionalidad*. The interface is available in
-> English and Spanish.
+> subsidised training and employment training. The interface is available in English and Spanish.
 
-Status: 0.10.0, alpha. See [CHANGELOG.md](CHANGELOG.md).
+Status: 1.0.0, stable. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -20,8 +19,8 @@ Status: 0.10.0, alpha. See [CHANGELOG.md](CHANGELOG.md).
   mode is available for sites that do not want the heartbeat.
 - **Weekly (or monthly) minimum** set in a wizard: fixed hours per tutor, a percentage of the hours
   of each course and minutes per learner, which add up; minimum days with a connection; maximum
-  working days in a row without entering a course. Three starting templates (FUNDAE e-learning,
-  *certificados de profesionalidad*, private training). Each finished period is closed as met or
+  working days in a row without entering a course. Three starting templates (training programmed by
+  companies, employment training with a minimum tutor dedication, private training). Each finished period is closed as met or
   not met and never changed.
 - **Response and grading.** A learner's forum post, private message, assignment submission or
   quiz attempt with manually graded questions opens a pending item; the tutor's reply or grade
@@ -30,7 +29,7 @@ Status: 0.10.0, alpha. See [CHANGELOG.md](CHANGELOG.md).
   grading in calendar days (7 by default). Only ids and times are stored, never the text.
 - **Tutor map.** Tutors by the tutoring roles of the settings (course or inherited from the
   category), separate groups, active learners, load against the ratio of 80 learners per tutor
-  (Orden TMS/369/2019), courses with learners and no tutor, possibly shared accounts.
+  (Real Decreto 694/2017, art. 4.2), courses with learners and no tutor, possibly shared accounts.
 - **Quality index** from 0 to 100 per tutor and per course with a traffic light, the weighted
   mean of presence, answers, grading and engagement. A dimension with nothing to judge gives its
   weight to the others; the breakdown always adds up to the index. Weekly snapshots are immutable.
@@ -44,6 +43,19 @@ Status: 0.10.0, alpha. See [CHANGELOG.md](CHANGELOG.md).
 - **Reports.** Panel export to Excel and CSV, tutor record export to CSV, tutoring dossier PDF of a
   course or group with a SHA-256 fingerprint, report PDF for the tutor ("Lo que te falta por
   cumplir"), and the report builder source *Tutor activity*.
+- **AI reply drafts** (off by default). In *My activity* the tutor can ask the AI subsystem of
+  Moodle for a draft reply to a pending forum post, private message or submission, or for a short
+  message to a learner who has not entered the course for some days. The tutor accepts the AI
+  policy of the site first, edits the draft and sends it from their own account; nothing is sent
+  alone. For a submission the draft is a message, never grading feedback: the work is not sent to
+  the AI and the AI is told not to propose or mention grades. Only the first name of the learner
+  goes to the AI. Each draft is recorded (who, course, learner, when it was sent, what it became,
+  whether the tutor changed it) and logged. The quality index does not use AI and drafts do not
+  change it.
+- **Information for the workers' representatives** (`workers.php`): what is measured, with the
+  values set on the site, the weights and thresholds of the index, what the plugin never does, who
+  sees the figures, digital disconnection and retention (article 64.4.d of the Spanish Workers'
+  Statute).
 
 ## Requirements
 
@@ -52,6 +64,8 @@ Status: 0.10.0, alpha. See [CHANGELOG.md](CHANGELOG.md).
   PostgreSQL 17.
 - Moodle cron running: it closes the periods, saves the weekly index, sends the alerts and checks
   the licence.
+- For the AI drafts only: an AI provider enabled in *Site administration > General > AI* with the
+  action *Generate text*.
 
 ## Installation
 
@@ -61,14 +75,15 @@ Status: 0.10.0, alpha. See [CHANGELOG.md](CHANGELOG.md).
 By hand: copy the folder to `local/flowsupervisor` (Moodle 4.5 and 5.0) or
 `public/local/flowsupervisor` (Moodle 5.1 and later) and visit *Notifications*.
 
-The installation creates the plugin tables and the course custom field *Course hours*
-(category *Supervisor Flow*), used by the percentage rule.
+The installation creates the plugin tables and the course custom fields *Course hours* and *AI reply
+drafts* (category *Tutor supervision*): the first is used by the percentage rule, the second switches
+the drafts on in a course when the setting asks for it.
 
 ## FormaFlow licence
 
 The screens and the exports need an active FormaFlow licence on the site. The key starts with
 `FF-SUP-` and is sent by FormaFlow. Activate it in *Site administration > Plugins > Local plugins >
-FormaFlow licence* (`/local/flowsupervisor/licencia.php`, capability
+FormaFlow licence* (`/local/flowsupervisor/license.php`, capability
 `local/flowsupervisor:configure`, administrators only by default).
 
 Without an active licence the screens and the exports are blocked, but the heartbeat and the event
@@ -82,7 +97,7 @@ never sends data about learners or users.
 
 1. *Site administration > Plugins > Local plugins > Supervisor Flow*: tutoring roles, measurement,
    deadlines, working calendar (autonomous community, working days and hours, local holidays),
-   index weights and thresholds, alerts, *My activity* and retention.
+   index weights and thresholds, alerts, *My activity*, retention and AI reply drafts.
 2. *Site administration > Plugins > Local plugins > Dedication of the tutors* (`wizard.php`): what
    each tutor has to meet, with the three templates. Running courses that cannot be evaluated by
    percentage (no course hours or no end date) are listed with a link to fix them.
@@ -100,6 +115,7 @@ never sends data about learners or users.
 | Tutoring view of a course | Course *More > Tutoring (Supervisor Flow)* (`course.php?id=`) | `viewcourse` |
 | Dossier PDF | Button on the course view (`dossier.php?courseid=&groupid=`) | `exportdossier` |
 | My activity | Profile of the tutor (`my.php`) | `viewown` and the `ownactivity` setting |
+| Information for the workers' representatives | Settings and *My activity* (`workers.php`) | Any logged-in user |
 
 ## Capabilities
 
@@ -112,6 +128,7 @@ never sends data about learners or users.
 | `local/flowsupervisor:exportdossier` | Course | Manager | The tutoring dossier PDF |
 | `local/flowsupervisor:receivealerts` | Category | Manager | Alerts and the Monday summary for coordination |
 | `local/flowsupervisor:configure` | System | Nobody (administrators) | The licence page |
+| `local/flowsupervisor:aidraft` | Course | Editing and non-editing teacher | AI reply drafts in *My activity* |
 
 ## Settings
 
@@ -136,6 +153,9 @@ never sends data about learners or users.
 | `alertgapdays` | 5 | Working days without entering a course before alerting coordination |
 | `ownactivity` | on | *My activity* page |
 | `retentionyears` | 4 | Years of data kept; 0 keeps everything |
+| `aidrafts` | off | AI reply drafts: off, only in the courses that switch them on, or in every course |
+| `inactivedays` | 7 | Days without entering a course before a learner shows in the list of *My activity* |
+| `aidisclose` | off | Adds a line at the end of the message saying it was drafted with the help of AI |
 
 The dedication rules (hours, percentage, minutes per learner, period, minimum days, maximum gap,
 platform time) are set in the wizard and stored as plugin config too.
@@ -152,17 +172,20 @@ autumn in a new release.
 | `\local_flowsupervisor\task\maintenance` | Every 10 minutes | Closes inactive sessions, reads the Moodle log in log mode, applies the retention |
 | `\local_flowsupervisor\task\close_weeks` | Daily at 00:30 | Closes finished periods and saves the weekly index snapshot |
 | `\local_flowsupervisor\task\send_alerts` | Every 15 minutes | Sends reminders and alerts, only on working days inside the alert hours |
-| `\local_flowsupervisor\task\comprobar_licencia` | Weekly, random time | Checks the FormaFlow licence |
+| `\local_flowsupervisor\task\check_license` | Weekly, random time | Checks the FormaFlow licence |
 
 ## Privacy
 
 The plugin stores, for tutors: connection sessions with their IP address, time per course and day,
 closed periods and per-course results, shared-account flags, the weekly index and their own minimum
 exception; for learners: the pending items they opened (course, ids and times, never the text); for
-everyone who receives a message: the alerts sent. It implements the Moodle Privacy API for metadata,
+everyone who receives a message: the alerts sent; for tutors and learners: the AI drafts (who asked
+for them, for which learner, when they were sent and whether they were changed; only a SHA-256 of
+the text). It implements the Moodle Privacy API for metadata,
 export and deletion. Deleting a learner deletes their pending items; deleting a tutor removes them
 from the items, which are kept for the learner. Messages go through Moodle messaging. The only
-external connection is the weekly licence check described above.
+external connections are the weekly licence check described above and, only when the AI drafts are
+on, the AI provider configured in Moodle, through the AI subsystem of Moodle.
 
 Data older than `retentionyears` is deleted by the maintenance task.
 

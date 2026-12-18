@@ -25,7 +25,7 @@
 require(__DIR__ . '/../../config.php');
 
 use local_flowsupervisor\local\hours;
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 use local_flowsupervisor\local\report;
 use local_flowsupervisor\local\tutor_map;
 
@@ -48,13 +48,16 @@ $semana = min($semana, report::last_week($ahora));
 $PAGE->set_context($contexto);
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/my.php', ['week' => $semana]));
 $PAGE->set_pagelayout('report');
-licencia::exigir();
+license::require_unlocked();
 $titulo = get_string('my:title', 'local_flowsupervisor');
 $PAGE->set_title($titulo);
 $PAGE->set_heading($titulo);
 $PAGE->navbar->add($titulo);
 
 $ficha = new \local_flowsupervisor\output\tutor_record((int)$USER->id, $ahora, $semana, true);
+if (\local_flowsupervisor\local\ai_drafts::mode() !== \local_flowsupervisor\local\ai_drafts::OFF) {
+    $PAGE->requires->js_call_amd('local_flowsupervisor/drafts', 'init', [(int)$USER->id, $contexto->id]);
+}
 echo $OUTPUT->header();
 $output = $PAGE->get_renderer('core');
 echo $output->render_from_template('local_flowsupervisor/tutor', $ficha->export_for_template($output));

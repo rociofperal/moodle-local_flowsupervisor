@@ -49,7 +49,7 @@ final class navigation {
         if (is_siteadmin($userid)) {
             return true;
         }
-        if (!licencia::desbloqueado()) {
+        if (!license::unlocked()) {
             return false;
         }
         if (!array_key_exists($userid, self::$vistos)) {

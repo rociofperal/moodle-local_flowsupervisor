@@ -26,7 +26,7 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/filelib.php');
 
 use local_flowsupervisor\local\dossier;
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 
 $courseid = required_param('courseid', PARAM_INT);
 $groupid = optional_param('groupid', 0, PARAM_INT);
@@ -42,7 +42,7 @@ if ($groupid && (int)groups_get_group($groupid)->courseid !== $courseid) {
     throw new moodle_exception('invalidgroupid');
 }
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/dossier.php', ['courseid' => $courseid, 'groupid' => $groupid]));
-licencia::exigir();
+license::require_unlocked();
 
 core_php_time_limit::raise(300);
 raise_memory_limit(MEMORY_EXTRA);

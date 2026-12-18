@@ -28,7 +28,7 @@ $tasks = [
     [
         // FormaFlow licence: weekly, at a random day and time, so that sites do not all call the
         // server at once.
-        'classname' => 'local_flowsupervisor\\task\\comprobar_licencia',
+        'classname' => 'local_flowsupervisor\\task\\check_license',
         'blocking' => 0,
         'minute' => 'R',
         'hour' => 'R',

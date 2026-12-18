@@ -25,7 +25,7 @@
 require(__DIR__ . '/../../config.php');
 
 use local_flowsupervisor\local\hours;
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 use local_flowsupervisor\local\report;
 
 $id = required_param('id', PARAM_INT);
@@ -47,7 +47,7 @@ $semana = min($semana, report::last_week($ahora));
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/tutor.php', ['id' => $id, 'week' => $semana]));
 $PAGE->set_pagelayout('report');
-licencia::exigir();
+license::require_unlocked();
 $PAGE->set_primary_active_tab(\local_flowsupervisor\local\navigation::NODEKEY);
 $PAGE->set_title(get_string('record:title', 'local_flowsupervisor') . ': ' . fullname($tutor));
 $PAGE->set_heading(get_string('panel:title', 'local_flowsupervisor'));

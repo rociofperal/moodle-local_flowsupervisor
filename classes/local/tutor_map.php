@@ -33,8 +33,11 @@ namespace local_flowsupervisor\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class tutor_map {
-    /** @var int Maximum learners per tutor in e-learning (Orden TMS/369/2019). */
+    /** @var int Maximum learners per tutor in e-learning (Real Decreto 694/2017, art. 4.2). */
     public const RATIO = 80;
+
+    /** @var string Legal source of the ratio, as cited to coordination and the workers' representatives. */
+    public const RATIO_SOURCE = 'Real Decreto 694/2017, art. 4.2';
 
     /** @var array|null Answers kept while a screen with many tutors is built; null when off. */
     private static $memo = null;

@@ -17,6 +17,7 @@
 namespace local_flowsupervisor;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Checks of the Moodle Plugins directory requirements that can be tested on the code itself: GPL
@@ -28,6 +29,7 @@ use advanced_testcase;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @coversNothing
  */
+#[CoversNothing]
 final class marketplace_test extends advanced_testcase {
     /** @var string Root of the plugin. */
     private const ROOT = __DIR__ . '/..';
@@ -66,6 +68,22 @@ final class marketplace_test extends advanced_testcase {
     }
 
     /**
+     * The documentation comment of every template ends where it should: a "}}" inside the
+     * example context would close it early and print the rest of the example on the page.
+     *
+     * @return void
+     */
+    public function test_template_comments(): void {
+        foreach (glob(self::ROOT . '/templates/*.mustache') as $f) {
+            $texto = file_get_contents($f);
+            $inicio = strpos($texto, '@template');
+            $this->assertNotFalse($inicio, $f);
+            $fin = strpos($texto, '}}', $inicio);
+            $this->assertMatchesRegularExpression('/\n}}\n/', substr($texto, $fin - 1, 4), $f);
+        }
+    }
+
+    /**
      * The fonts are declared as third party libraries, with their licence.
      *
      * @return void
@@ -96,7 +114,7 @@ final class marketplace_test extends advanced_testcase {
         foreach ($m[2] as $grupo) {
             foreach (explode(',', $grupo) as $selector) {
                 $selector = trim($selector);
-                if ($selector === '' || preg_match('/^(from|to|\d+%)$/', $selector)) {
+                if ($selector === '' || $selector[0] === '@' || preg_match('/^(from|to|\d+%)$/', $selector)) {
                     continue;
                 }
                 $this->assertStringStartsWith('.path-local-flowsupervisor', $selector);

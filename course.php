@@ -24,7 +24,7 @@
 
 require(__DIR__ . '/../../config.php');
 
-use local_flowsupervisor\local\licencia;
+use local_flowsupervisor\local\license;
 
 $id = required_param('id', PARAM_INT);
 $curso = get_course($id);
@@ -43,7 +43,7 @@ if (!\local_flowsupervisor\local\navigation::can_view_course((int)$USER->id, $cu
 
 $PAGE->set_url(new moodle_url('/local/flowsupervisor/course.php', ['id' => $id]));
 $PAGE->set_pagelayout('report');
-licencia::exigir();
+license::require_unlocked();
 $titulo = get_string('course:title', 'local_flowsupervisor');
 $PAGE->set_title($titulo . ': ' . format_string($curso->fullname));
 $PAGE->set_heading(format_string($curso->fullname));
