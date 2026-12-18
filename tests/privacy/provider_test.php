@@ -144,9 +144,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         foreach (provider::get_metadata(new collection('local_flowsupervisor'))->get_collection() as $item) {
             $tablas[] = $item->get_name();
         }
-        foreach (['session', 'day', 'week', 'periodcourse', 'flag', 'pending', 'index', 'minimum'] as $t) {
+        foreach (['session', 'day', 'week', 'periodcourse', 'flag', 'pending', 'index', 'minimum', 'aidraft'] as $t) {
             $this->assertContains('local_flowsupervisor_' . $t, $tablas);
         }
+        // The text of a draft goes to the AI provider through the AI subsystem of Moodle.
+        $this->assertContains('core_ai', $tablas);
     }
 
     /**
@@ -290,5 +292,41 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertEquals(0, $this->filas('session'));
         $this->assertEquals(0, $this->filas('minimum'));
         $this->assertEquals(0, $this->filas('day'));
+    }
+
+    /**
+     * An AI draft: exported in its course to the tutor who asked for it and to the learner it was
+     * for, and deleted with either of them.
+     *
+     * @return void
+     */
+    public function test_ai_drafts(): void {
+        global $DB;
+        $c1 = \context_course::instance($this->c1->id);
+        $fila = (object)['userid' => $this->tutor->id, 'courseid' => $this->c1->id, 'kind' => 'forum', 'itemid' => 1,
+            'learnerid' => $this->alumno->id, 'drafthash' => str_repeat('a', 64), 'timecreated' => self::T,
+            'timesent' => self::T + 60, 'sentid' => 5, 'edited' => 1];
+        $DB->insert_record('local_flowsupervisor_aidraft', $fila);
+
+        $ruta = [get_string('pluginname', 'local_flowsupervisor')];
+        $this->export_context_data_for_user((int)$this->tutor->id, $c1, 'local_flowsupervisor');
+        $datos = writer::with_context($c1)->get_data($ruta);
+        $this->assertCount(1, $datos->aidrafts);
+        $this->assertSame('tutor', $datos->aidrafts[0]->role);
+
+        $lista = new userlist($c1, 'local_flowsupervisor');
+        provider::get_users_in_context($lista);
+        $this->assertContains((int)$this->tutor->id, array_map('intval', $lista->get_userids()));
+
+        provider::delete_data_for_users(new approved_userlist($c1, 'local_flowsupervisor', [$this->alumno->id]));
+        $this->assertEquals(0, $this->filas('aidraft'));
+
+        $DB->insert_record('local_flowsupervisor_aidraft', $fila);
+        provider::delete_data_for_user(new approved_contextlist($this->tutor, 'local_flowsupervisor', [$c1->id]));
+        $this->assertEquals(0, $this->filas('aidraft'));
+
+        $DB->insert_record('local_flowsupervisor_aidraft', $fila);
+        provider::delete_data_for_all_users_in_context($c1);
+        $this->assertEquals(0, $this->filas('aidraft'));
     }
 }
