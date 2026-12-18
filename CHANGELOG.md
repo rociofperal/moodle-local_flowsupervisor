@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026121801)
+
+### Fixed
+
+- The English introduction of the page "Information for the workers' representatives" named the
+  plugin in Spanish.
+
 ## 1.0.0 (2026121800)
 
 First stable release.
