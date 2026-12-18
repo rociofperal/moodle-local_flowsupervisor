@@ -9,7 +9,7 @@ or group for the inspection of employment training.
 > **Who it is for.** Spanish training providers that deliver e-learning on Moodle, in particular
 > subsidised training and employment training. The interface is available in English and Spanish.
 
-Status: 1.0.0, stable. See [CHANGELOG.md](CHANGELOG.md).
+Status: 1.0.1, stable. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
