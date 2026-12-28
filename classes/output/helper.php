@@ -178,6 +178,7 @@ class helper {
         foreach (index::DIMENSIONS as $n => $d) {
             $dims[] = [
                 'light' => self::light($r->$d),
+                'score' => self::score($r->$d),
                 'title' => ($n + 1) . '. ' . self::str('dimension:' . $d) . ': ' . self::score($r->$d),
             ];
         }

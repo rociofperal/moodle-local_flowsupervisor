@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026122800)
+
+### Added
+
+- The panel of tutors has a general summary: average of the index and of each of its four parts in the
+  last ten finished weeks, whatever week is chosen in the filter.
+- Each row has a visible link to the record of the tutor, the score under each part of the index and,
+  below the table, what each part measures.
+
 ## 1.0.1 (2026121801)
 
 ### Fixed

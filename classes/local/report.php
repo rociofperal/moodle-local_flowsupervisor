@@ -556,4 +556,60 @@ class report {
             10
         ));
     }
+
+    /**
+     * Monday the general summary starts on: the last WEEKS finished weeks.
+     *
+     * @param int $now
+     * @return int
+     */
+    public static function overview_start(int $now): int {
+        $w = self::last_week($now);
+        for ($i = 1; $i < self::WEEKS; $i++) {
+            $w = hours::week_start($w - 1);
+        }
+        return $w;
+    }
+
+    /**
+     * Average of the saved weekly indexes of each tutor in the last WEEKS finished weeks. A week without
+     * anything to value in a part does not count in the average of that part.
+     *
+     * @param int[] $userids
+     * @param int $now
+     * @return \stdClass[] userid => index, weeks and one average per dimension (null without data)
+     */
+    public static function overview(array $userids, int $now): array {
+        global $DB;
+        $vacio = ['index' => null, 'weeks' => 0] + array_fill_keys(index::DIMENSIONS, null);
+        $medias = [];
+        foreach ($userids as $id) {
+            $medias[(int)$id] = (object)$vacio;
+        }
+        if (!$medias) {
+            return [];
+        }
+        [$in, $params] = $DB->get_in_or_equal(array_keys($medias), SQL_PARAMS_NAMED);
+        $filas = $DB->get_records_select(
+            'local_flowsupervisor_index',
+            "userid $in AND courseid = 0 AND weekstart >= :desde AND weekstart < :hasta",
+            $params + ['desde' => self::overview_start($now), 'hasta' => hours::week_start($now)]
+        );
+        $valores = [];
+        foreach ($filas as $fila) {
+            $r = index::from_record($fila);
+            foreach (array_merge(['index'], index::DIMENSIONS) as $campo) {
+                if ($r->$campo !== null) {
+                    $valores[$fila->userid][$campo][] = $r->$campo;
+                }
+            }
+        }
+        foreach ($valores as $userid => $campos) {
+            foreach ($campos as $campo => $lista) {
+                $medias[$userid]->$campo = array_sum($lista) / count($lista);
+            }
+            $medias[$userid]->weeks = count($campos['index'] ?? []);
+        }
+        return $medias;
+    }
 }

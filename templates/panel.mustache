@@ -35,10 +35,14 @@
              "weeklight": "green", "total": "96 h", "weeksmet": "10 of 10", "avgresponse": "5 h 10", "open": 1,
              "overdue": 0,
              "index": {"score": "92", "light": "green", "lighttext": "Green",
-                       "dims": [{"light": "green", "title": "Presence: 100"}]
+                       "dims": [{"light": "green", "score": "100", "title": "Presence: 100"}]
              }
             }
-        ]
+        ],
+        "overviewnote": "Average of the last 10 finished weeks.",
+        "partshelp": [{"name": "Presence", "help": "Hours and days connected against the minimum."}],
+        "overview": [{"fullname": "Ana Ruiz", "username": "aruiz", "url": "#", "weeks": 10, "score": "92", "light": "green",
+            "parts": [{"score": "100", "light": "green"}]}]
     }
 }}
 <div class="sfv">
@@ -108,6 +112,7 @@
                                     <span>
                                         <a class="sfv-name" href="{{url}}">{{fullname}}</a>
                                         <small>{{username}}{{#alsolearner}} · {{#str}}panel:alsolearner, local_flowsupervisor{{/str}}{{/alsolearner}}</small>
+                                        <a class="sfv-openrecord" href="{{url}}">{{#str}}panel:openrecord, local_flowsupervisor{{/str}}<span class="sr-only">: {{fullname}}</span></a>
                                     </span>
                                 </span>
                             </th>
@@ -123,7 +128,7 @@
                             <td class="sfv-num sfv-mono">{{open}}{{#overdue}} <span class="sfv-pill sfv-status-red" title="{{#str}}panel:overdue, local_flowsupervisor{{/str}}">{{overdue}}</span>{{/overdue}}</td>
                             <td class="sfv-wide">
                                 <span class="sfv-dims">
-                                    {{#index.dims}}<span class="sfv-dim sfv-bg-{{light}}" title="{{title}}"><span class="sr-only">{{title}}</span></span>{{/index.dims}}
+                                    {{#index.dims}}<span class="sfv-dim sfv-bg-{{light}}" title="{{title}}"><span class="sfv-dimscore" aria-hidden="true">{{score}}</span><span class="sr-only">{{title}}</span></span>{{/index.dims}}
                                 </span>
                             </td>
                             <td class="sfv-num"><span class="sfv-score sfv-status-{{index.light}}" title="{{index.lighttext}}">{{index.score}}</span></td>
@@ -132,12 +137,50 @@
                     </tbody>
                 </table>
             </div>
-            <div class="sfv-padding sfv-wide-block">{{> local_flowsupervisor/dims_legend }}</div>
+            <div class="sfv-padding">
+                <div class="sfv-wide-block">{{> local_flowsupervisor/dims_legend }}</div>
+                <dl class="sfv-partshelp">
+                    {{#partshelp}}<div><dt>{{name}}</dt><dd>{{help}}</dd></div>{{/partshelp}}
+                </dl>
+            </div>
             {{/hasrows}}
             {{^hasrows}}
             <p class="sfv-padding sfv-note">{{#str}}panel:empty, local_flowsupervisor{{/str}}</p>
             {{/hasrows}}
         </div>
+
+        {{#hasrows}}
+        <div class="sfv-card sfv-nopadding">
+            <div class="sfv-title-row sfv-padding"><h3>{{#str}}panel:overview, local_flowsupervisor{{/str}}</h3></div>
+            <div class="sfv-table-wrap">
+                <table class="sfv-table table-reboot">
+                    <caption class="sr-only">{{#str}}panel:overview, local_flowsupervisor{{/str}}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}panel:col_tutor, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}dimension:presence, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}dimension:response, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}dimension:grading, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}dimension:dynamic, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num sfv-wide">{{#str}}panel:col_weeks, local_flowsupervisor{{/str}}</th>
+                            <th scope="col" class="sfv-num">{{#str}}panel:col_average, local_flowsupervisor{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#overview}}
+                        <tr>
+                            <th scope="row" class="sfv-who-cell"><a class="sfv-name" href="{{url}}">{{fullname}}</a></th>
+                            {{#parts}}<td class="sfv-num sfv-wide"><span class="sfv-pill sfv-status-{{light}} sfv-mono">{{score}}</span></td>{{/parts}}
+                            <td class="sfv-num sfv-mono sfv-wide">{{weeks}}</td>
+                            <td class="sfv-num"><span class="sfv-score sfv-status-{{light}}">{{score}}</span></td>
+                        </tr>
+                        {{/overview}}
+                    </tbody>
+                </table>
+            </div>
+            <p class="sfv-padding sfv-note">{{overviewnote}}</p>
+        </div>
+        {{/hasrows}}
 
         <p class="sfv-note">{{#str}}panel:note, local_flowsupervisor{{/str}}</p>
     </div>

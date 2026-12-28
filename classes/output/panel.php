@@ -16,6 +16,7 @@
 
 namespace local_flowsupervisor\output;
 
+use local_flowsupervisor\local\index;
 use local_flowsupervisor\local\report;
 use local_flowsupervisor\local\tutor_map;
 
@@ -122,6 +123,28 @@ class panel implements \renderable, \templatable {
         }
         usort($filas, fn($a, $b) => [$a['sortindex'], $a['fullname']] <=> [$b['sortindex'], $b['fullname']]);
 
+        $medias = report::overview(array_keys($mapa), $this->now);
+        $general = [];
+        foreach ($medias as $userid => $m) {
+            $partes = [];
+            foreach (index::DIMENSIONS as $d) {
+                $partes[] = ['score' => helper::score($m->$d), 'light' => helper::light($m->$d)];
+            }
+            $general[] = [
+                'fullname' => fullname($usuarios[$userid]),
+                'username' => $usuarios[$userid]->username,
+                'url' => (new \moodle_url('/local/flowsupervisor/tutor.php', ['id' => $userid]))->out(false),
+                'parts' => $partes,
+                'weeks' => $m->weeks,
+                'score' => helper::score($m->index),
+                'light' => helper::light($m->index),
+                'sortindex' => $m->index === null ? -1 : $m->index,
+            ];
+        }
+        usort($general, fn($a, $b) => [$a['sortindex'], $a['fullname']] <=> [$b['sortindex'], $b['fullname']]);
+        $explicacion = array_map(fn($d) => ['name' => helper::str('dimension:' . $d),
+            'help' => helper::str('dimension:' . $d . '_help')], index::DIMENSIONS);
+
         $sintutor = array_filter(tutor_map::courses_without_tutor($this->now), fn($c) => $categorias === null
             || in_array((int)$c->category, $categorias, true));
         $minimo = (object)[
@@ -170,6 +193,9 @@ class panel implements \renderable, \templatable {
             'kpis' => $kpis,
             'rows' => $filas,
             'hasrows' => (bool)$filas,
+            'overview' => $general,
+            'overviewnote' => helper::str('panel:overview_note', report::WEEKS),
+            'partshelp' => $explicacion,
             'ratio' => tutor_map::RATIO,
             'notutor' => array_values(array_map(fn($c) => ['name' => format_string($c->fullname),
                 'url' => (new \moodle_url('/local/flowsupervisor/course.php', ['id' => $c->id]))->out(false)], $sintutor)),
