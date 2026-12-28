@@ -213,4 +213,28 @@ final class reports_test extends advanced_testcase {
         $this->assertStringStartsWith('%PDF', $pdf->content);
         $this->assertNotEmpty($pdf->data['index']['advice']);
     }
+
+    /**
+     * The general summary of the panel is the average of the saved weekly indexes of each tutor.
+     *
+     * @return void
+     */
+    public function test_panel_overview(): void {
+        global $DB, $PAGE;
+        $PAGE->set_url('/local/flowsupervisor/index.php');
+        $panel = (new panel($this->ahora, report::last_week($this->ahora), null))
+            ->export_for_template($PAGE->get_renderer('core'));
+        $this->assertCount(count($panel['rows']), $panel['overview']);
+        foreach ($panel['overview'] as $fila) {
+            $userid = (int)\core_user::get_user_by_username($fila['username'])->id;
+            $pesos = $DB->get_fieldset_select(
+                'local_flowsupervisor_index',
+                'presencescore',
+                'userid = ? AND courseid = 0 AND presencescore IS NOT NULL AND weekstart >= ?',
+                [$userid, report::overview_start($this->ahora)]
+            );
+            $media = $pesos ? (string)(int)round(array_sum($pesos) / count($pesos)) : '–';
+            $this->assertSame($media, $fila['parts'][0]['score']);
+        }
+    }
 }
