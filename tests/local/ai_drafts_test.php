@@ -78,11 +78,18 @@ final class ai_drafts_test extends advanced_testcase {
      * @return void
      */
     private function fake_ai(string $texto, bool $ok = true): void {
+        // In Moodle 4.5 is_action_available is static and cannot be mocked: there, a provider is enabled instead.
+        $estatico = (new \ReflectionMethod(\core_ai\manager::class, 'is_action_available'))->isStatic();
         $gestor = $this->getMockBuilder(\core_ai\manager::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['process_action', 'is_action_available'])
+            ->onlyMethods($estatico ? ['process_action'] : ['process_action', 'is_action_available'])
             ->getMock();
-        $gestor->method('is_action_available')->willReturn(true);
+        if ($estatico) {
+            set_config('apikey', 'test', 'aiprovider_openai');
+            \core\plugininfo\aiprovider::enable_plugin('openai', 1);
+        } else {
+            $gestor->method('is_action_available')->willReturn(true);
+        }
         $gestor->method('process_action')->willReturnCallback(function (generate_text $accion) use ($texto, $ok) {
             $this->prompts[] = $accion->get_configuration('prompttext');
             $fallo = $ok ? [] : ['errorcode' => 500, 'errormessage' => 'Fallo'];
