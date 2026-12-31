@@ -85,7 +85,12 @@ final class ai_drafts_test extends advanced_testcase {
         $gestor->method('is_action_available')->willReturn(true);
         $gestor->method('process_action')->willReturnCallback(function (generate_text $accion) use ($texto, $ok) {
             $this->prompts[] = $accion->get_configuration('prompttext');
-            $r = new response_generate_text(success: $ok, errorcode: $ok ? 0 : 500, error: $ok ? '' : 'Fallo');
+            $fallo = $ok ? [] : ['errorcode' => 500, 'errormessage' => 'Fallo'];
+            if (!$ok && method_exists(response_generate_text::class, 'get_error')) {
+                // Since Moodle 5.1 the short error is a separate, required argument.
+                $fallo['error'] = 'Fallo';
+            }
+            $r = new response_generate_text(...['success' => $ok] + $fallo);
             if ($ok) {
                 $r->set_response_data(['id' => 'x', 'fingerprint' => 'f', 'generatedcontent' => $texto,
                     'finishreason' => 'stop']);

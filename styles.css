@@ -916,13 +916,13 @@
  * (they always have their text next to them). */
 @media (forced-colors: active) {
     .path-local-flowsupervisor .sfv-dot,
-.path-local-flowsupervisor .sfv-dim,
-.path-local-flowsupervisor .sfv-bar div,
-.path-local-flowsupervisor .sfv-chart-bar,
-.path-local-flowsupervisor .sfv-heat-cell,
-.path-local-flowsupervisor .sfv-pill,
-.path-local-flowsupervisor .sfv-score,
-.path-local-flowsupervisor .sfv-kpi {
+    .path-local-flowsupervisor .sfv-dim,
+    .path-local-flowsupervisor .sfv-bar div,
+    .path-local-flowsupervisor .sfv-chart-bar,
+    .path-local-flowsupervisor .sfv-heat-cell,
+    .path-local-flowsupervisor .sfv-pill,
+    .path-local-flowsupervisor .sfv-score,
+    .path-local-flowsupervisor .sfv-kpi {
         forced-color-adjust: none;
     }
 }
@@ -935,7 +935,7 @@
 
 @media (max-width: 700px) {
     .path-local-flowsupervisor .sfv-head,
-.path-local-flowsupervisor .sfv-body {
+    .path-local-flowsupervisor .sfv-body {
         padding-left: 16px;
         padding-right: 16px;
     }
@@ -983,14 +983,14 @@
     }
 
     .path-local-flowsupervisor .sfv-table td,
-.path-local-flowsupervisor .sfv-table .sfv-who-cell,
-.path-local-flowsupervisor .sfv-table thead th {
+    .path-local-flowsupervisor .sfv-table .sfv-who-cell,
+    .path-local-flowsupervisor .sfv-table thead th {
         padding-left: 12px;
         padding-right: 12px;
     }
 
     .path-local-flowsupervisor .sfv-head-left,
-.path-local-flowsupervisor .sfv-head-person {
+    .path-local-flowsupervisor .sfv-head-person {
         min-width: 0;
         max-width: 100%;
     }
@@ -1013,7 +1013,7 @@
     }
 
     .path-local-flowsupervisor .sfv-chart-label,
-.path-local-flowsupervisor .sfv-heat-label {
+    .path-local-flowsupervisor .sfv-heat-label {
         font-size: 9px;
     }
 }

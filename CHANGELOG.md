@@ -9,6 +9,10 @@
 - Each row has a visible link to the record of the tutor, the score under each part of the index and,
   below the table, what each part measures.
 
+### Fixed
+
+- Indentation of the stylesheet inside media queries, and the tests of the AI drafts on Moodle 4.5 and 5.0.
+
 ## 1.0.1 (2026121801)
 
 ### Fixed
