@@ -36,7 +36,8 @@ Status: 1.1.0, stable. See [CHANGELOG.md](CHANGELOG.md).
   The scoring is a FormaFlow design, not a legal rule, and the index never decides anything on its
   own (GDPR art. 22).
 - **Screens.** Panel of tutors (site and category), record of a tutor, tutoring view of a course
-  and *My activity* for each tutor.
+  and *My activity* for each tutor. The panel shows the week chosen and, below, a general
+  summary with the average of the last ten finished weeks.
 - **Alerts** through Moodle messaging: reminders to tutors and grouped alerts plus a Monday summary
   to coordination, only on working days and inside the alert hours (right to digital disconnection,
   LOPDGDD art. 88). Every alert is recorded and never sent twice.
