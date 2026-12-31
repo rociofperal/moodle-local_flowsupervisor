@@ -94,7 +94,7 @@
                             <td>{{groups}}</td>
                             <td class="sfv-num sfv-mono">{{learners}}</td>
                             <td class="sfv-num sfv-mono">{{week}}</td>
-                            <td><span class="sfv-dims">{{#index.dims}}<span class="sfv-dim sfv-bg-{{light}}" title="{{title}}"><span class="sr-only">{{title}}</span></span>{{/index.dims}}</span></td>
+                            <td><span class="sfv-dims">{{#index.dims}}<span class="sfv-dim sfv-bg-{{light}}" title="{{title}}"><span class="sfv-dimscore" aria-hidden="true">{{score}}</span><span class="sr-only">{{title}}</span></span>{{/index.dims}}</span></td>
                             <td class="sfv-num"><span class="sfv-score sfv-status-{{index.light}}" title="{{index.lighttext}}">{{index.score}}</span></td>
                         </tr>
                         {{/tutors}}

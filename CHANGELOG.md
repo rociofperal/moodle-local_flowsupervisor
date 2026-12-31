@@ -8,6 +8,7 @@
   last ten finished weeks, whatever week is chosen in the filter.
 - Each row has a visible link to the record of the tutor, the score under each part of the index and,
   below the table, what each part measures.
+- The tutoring view of a course also shows the score under each part of the index.
 
 ### Fixed
 
